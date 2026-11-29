@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Story Studio</title>
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body>
+  <!-- Material icons (Apache 2.0) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><path d="M8 11h3v10h2V11h3l-4-4-4 4zM4 3v2h16V3H4z"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 4v3h5.5v12h3V7H19V4z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
+    <symbol id="i-carousel" viewBox="0 0 24 24"><path d="M2 6h4v11H2V6zm5 13h10V4H7v15zM18 6h4v11h-4V6z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM20 4v13.17L18.83 16H4V4h16z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z"/></symbol>
+  </svg>
+
+  <header class="app-bar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></span>
+      <div>
+        <h1>Story Studio</h1>
+        <p class="subtitle">Stories and posts for Instagram, from your desktop</p>
+      </div>
+    </div>
+    <div class="segmented mode-switch" id="modetabs" role="radiogroup" aria-label="What to create">
+      <button data-mode="story" class="active" role="radio" aria-checked="true">Story</button>
+      <button data-mode="post" role="radio" aria-checked="false">Post</button>
+    </div>
+    <div class="app-actions">
+      <span id="progress" class="progress-text" aria-live="polite"></span>
+      <span id="status" class="pill">Checking login…</span>
+      <button id="download" class="btn tonal" title="Save the story as a file"><svg class="i"><use href="#i-download"/></svg><span class="lbl">Save</span></button>
+      <button id="post" class="btn filled"><svg class="i"><use href="#i-send"/></svg><span id="post-lbl">Share story</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: live preview + publish -->
+    <section class="stage">
+      <div class="segmented view-switch" id="viewtabs" role="radiogroup" aria-label="Phone view">
+        <button data-v="editor" class="active" role="radio" aria-checked="true">Editor</button>
+        <button data-v="ig" role="radio" aria-checked="false">Instagram</button>
+      </div>
+      <div class="phone">
+        <div id="drop" class="canvas-wrap">
+          <div class="post-head" aria-hidden="true"><span class="post-avatar"></span><span><b>your_account</b><small id="post-loc"></small></span><span class="post-more">⋯</span></div>
+          <canvas id="canvas" width="1080" height="1920" aria-label="Preview"></canvas>
+          <div class="post-foot" aria-hidden="true"><div class="post-actions"><svg class="i"><use href="#i-heart"/></svg><svg class="i"><use href="#i-comment"/></svg><svg class="i"><use href="#i-share"/></svg><span id="post-dots" class="post-dots"></span><svg class="i post-save"><use href="#i-bookmark"/></svg></div><p id="post-cap" class="post-cap"></p></div>
+          <div id="drop-hint">
+            <svg class="i i-lg"><use href="#i-image"/></svg>
+            <strong>Drop an image here</strong>
+            <span id="drop-sub">or choose one under Background</span>
+          </div>
+        </div>
+        <div id="ig-wrap" class="ig-wrap" hidden>
+          <button id="ig-expand" hidden aria-expanded="false" class="btn filled small ig-expand" type="button" title="Show Instagram full size"><svg class="i"><use href="#i-expand"/></svg><span id="ig-expand-lbl">Full size</span></button>
+          <div id="ig-msg" class="ig-msg"><svg class="i"><use href="#i-logo"/></svg><strong>Loading Instagram…</strong><span>Your feed, stories and messages – right here in the phone.</span></div>
+        </div>
+      </div>
+      <div class="phone-meta" id="phone-meta">
+        <p class="hint">Drag · <kbd>Del</kbd> to remove</p>
+        <label class="switch-row"><span>Instagram look</span><input id="overlay" type="checkbox" class="switch" checked /></label>
+      </div>
+    </section>
+
+    <!-- Right: controls -->
+    <section class="controls">
+     <div class="col">
+      <div class="card post-only" id="slides-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-carousel"/></svg></span><h2>Post</h2></div>
+        <div class="segmented" id="aspecttabs" role="radiogroup" aria-label="Post shape">
+          <button data-aspect="4:5" class="active" role="radio" aria-checked="true">Portrait 4:5</button>
+          <button data-aspect="1:1" role="radio" aria-checked="false">Square</button>
+          <button data-aspect="1.91:1" role="radio" aria-checked="false">Landscape</button>
+        </div>
+        <div class="slides" id="slides" aria-label="Carousel slides"></div>
+        <p class="supporting">Up to 10 images make a carousel. Drop several images at once to add them all.</p>
+        <label class="field"><span>Caption</span>
+          <textarea id="caption" rows="4" maxlength="2200" placeholder="Write a caption… #hashtags work here" aria-describedby="cap-count"></textarea>
+        </label>
+        <p class="counter" id="cap-count">0 / 2200</p>
+        <button type="button" id="loc-add" class="assist-chip"><svg class="i"><use href="#i-pin"/></svg>Add location</button>
+        <div id="loc-chip" class="input-chip" hidden><svg class="i"><use href="#i-pin"/></svg><span id="loc-name"></span><button type="button" id="loc-clear" class="chip-x" aria-label="Remove location"><svg class="i"><use href="#i-close"/></svg></button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-image"/></svg></span><h2>Background</h2></div>
+        <input id="file" type="file" accept="image/*" hidden />
+        <button type="button" class="btn tonal file-btn" data-file="file"><svg class="i"><use href="#i-add"/></svg>Choose image</button>
+        <div class="grid-2">
+          <label class="field"><span>Fit</span>
+            <select id="fit">
+              <option value="cover">Fill frame</option>
+              <option value="contain">Fit + blur</option>
+            </select>
+          </label>
+          <label class="field"><span>Background colour</span>
+            <span class="color-field"><input id="bgcolor" type="color" value="#111111" /><span id="bgcolor-hex">#111111</span></span>
+          </label>
+        </div>
+        <label class="field"><span>Zoom <b class="val" data-for="zoom"></b></span><input id="zoom" type="range" min="0.5" max="3" step="0.01" value="1" data-fmt="x" /></label>
+      </div>
+
+      <div class="card" id="stickers-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-at"/></svg></span><h2 id="stickers-title">Stickers</h2></div>
+        <div class="segmented" id="tabs" role="radiogroup" aria-label="Sticker type">
+          <button data-t="mention" class="active" role="radio" aria-checked="true">Mention</button>
+          <button data-t="hashtag" role="radio" aria-checked="false">Hashtag</button>
+          <button data-t="location" role="radio" aria-checked="false">Place</button>
+          <button data-t="text" role="radio" aria-checked="false">Text</button>
+        </div>
+        <div class="search">
+          <svg class="i search-icon"><use id="q-icon" href="#i-at"/></svg>
+          <input id="q" placeholder="Username" autocomplete="off" />
+          <button id="add-free" class="btn filled icon-btn" aria-label="Add" title="Add"><svg class="i"><use href="#i-add"/></svg></button>
+        </div>
+        <ul id="results" class="results"></ul>
+        <p class="supporting" id="sticker-help">Press Enter to add. Mentions and hashtags become tappable on the story; text is decorative.</p>
+      </div>
+
+      <div class="card selected" id="sel-card" hidden>
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-tune"/></svg></span><h2>Selected sticker</h2></div>
+        <div id="sel-name" class="sel-name"></div>
+        <label class="field" id="sel-size-row"><span>Size <b class="val" data-for="sel-size"></b></span><input id="sel-size" type="range" min="0.4" max="3" step="0.01" value="1" data-fmt="x" /></label>
+        <label class="field" id="sel-style-row"><span>Style</span>
+          <select id="sel-style">
+            <option value="light">White pill</option>
+            <option value="dark">Dark pill</option>
+            <option value="gradient">Gradient pill</option>
+            <option value="plain">Plain text</option>
+          </select>
+        </label>
+        <div class="button-row">
+          <button id="sel-front" class="btn outlined small"><svg class="i"><use href="#i-top"/></svg>Bring to front</button>
+          <button id="sel-del" class="btn danger small"><svg class="i"><use href="#i-delete"/></svg>Delete</button>
+        </div>
+      </div>
+
+     </div>
+     <div class="col">
+      <div class="card story-only">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-music"/></svg></span><h2>Music</h2></div>
+        <div class="segmented" id="mtabs" role="radiogroup" aria-label="Music source">
+          <button data-m="file" class="active" role="radio" aria-checked="true">Audio file</button>
+          <button data-m="ig" role="radio" aria-checked="false">Instagram library</button>
+        </div>
+        <div id="m-ig" class="notice" hidden>
+          <svg class="i"><use href="#i-info"/></svg><div><strong>Only available in the Instagram app.</strong>
+          Instagram doesn’t offer its music library on the website. Download your story, open it in the Instagram app and add a music sticker there – or use your own audio file here.</div>
+          <input id="mq" hidden />
+        </div>
+        <div id="m-file">
+          <input id="audio" type="file" accept="audio/*" hidden />
+          <button type="button" class="btn tonal file-btn" data-file="audio"><svg class="i"><use href="#i-add"/></svg>Choose audio file</button>
+        </div>
+        <ul id="mresults" class="results"></ul>
+        <div id="audio-panel" class="stack">
+        <div id="audio-info" class="supporting">No music – the story posts as a photo.</div>
+        <div id="audio-controls" class="stack" hidden>
+          <audio id="audio-preview" hidden></audio>
+          <label class="field"><span>Clip <b id="a-start-v">0:00</b></span>
+            <span class="clip-range" id="clip-range"><input id="a-start" type="range" min="0" max="0" step="0.5" value="0" /></span>
+          </label>
+          <div class="grid-2 align-end">
+            <label class="field"><span>Length</span>
+              <select id="a-len">
+                <option value="5">5 seconds</option>
+                <option value="10">10 seconds</option>
+                <option value="15" selected>15 seconds</option>
+                <option value="30">30 seconds</option>
+                <option value="60">60 seconds</option>
+              </select>
+            </label>
+            <button id="a-play" class="btn tonal"><svg class="i"><use href="#i-play"/></svg><span id="a-play-lbl">Preview</span></button>
+          </div>
+          <label class="field"><span>Volume <b class="val" data-for="a-vol"></b></span><input id="a-vol" type="range" min="0" max="1" step="0.01" value="1" data-fmt="%" /></label>
+          <label class="switch-row"><span>Show song label on story</span><input id="a-label" type="checkbox" class="switch" checked /></label>
+          <label class="field"><span>Label text</span><input id="a-title" placeholder="Song title" /></label>
+          <label class="switch-row" id="a-sticker-row"><span>Attach Instagram music sticker <small>experimental</small></span><input id="a-sticker" type="checkbox" class="switch" checked /></label>
+          <button id="a-clear" class="btn danger small self-start"><svg class="i"><use href="#i-close"/></svg>Remove music</button>
+        </div>
+        </div>
+      </div>
+
+      <section class="card log-card">
+      <div class="card-head">
+        <span class="card-icon"><svg class="i"><use href="#i-terminal"/></svg></span><h2>Activity</h2>
+        <div class="head-actions">
+          <button id="diagnose" aria-label="Diagnose" class="btn icon" title="Diagnose – check login and Instagram endpoints"><svg class="i"><use href="#i-bug"/></svg></button>
+          <button id="log-copy" aria-label="Copy log" class="btn icon" title="Copy log"><svg class="i"><use href="#i-copy"/></svg></button>
+          <button id="log-clear" aria-label="Clear log" class="btn icon" title="Clear log"><svg class="i"><use href="#i-delete"/></svg></button>
+        </div>
+      </div>
+      <label class="switch-row"><span>Dry run<small>Posting only logs what would be sent – nothing is published</small></span><input id="dry" type="checkbox" class="switch" /></label>
+      <pre id="log" aria-live="polite"></pre>
+      </section>
+     </div>
+    </section>
+  </main>
+
+  <script src="editor.js"></script>
+</body>
+</html>
