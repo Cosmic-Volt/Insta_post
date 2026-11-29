@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="Segoe UI, Roboto, sans-serif">
+  <rect width="640" height="320" rx="16" fill="#fff" stroke="#dbdbdb"/>
+  <rect x="0" y="0" width="64" height="320" rx="16" fill="#fff" stroke="#dbdbdb"/>
+  <g fill="#262626"><circle cx="32" cy="40" r="10"/><rect x="22" y="90" width="20" height="20" rx="4"/><rect x="22" y="130" width="20" height="20" rx="4"/><rect x="22" y="170" width="20" height="20" rx="4"/><rect x="22" y="210" width="20" height="20" rx="4"/></g>
+  <rect x="250" y="24" width="180" height="150" rx="8" fill="#efefef"/>
+  <text x="290" y="104" font-size="14" fill="#8e8e8e">Instagram feed</text>
+  <rect x="440" y="256" width="176" height="44" rx="22" fill="#fff" stroke="#dbdbdb"/>
+  <text x="500" y="283" font-size="14" font-weight="600" fill="#262626">Messages</text>
+  <rect x="80" y="256" width="150" height="40" rx="12" fill="#f9d8ff"/>
+  <text x="94" y="282" font-size="15" font-weight="600" fill="#31004a">✦ Story Studio</text>
+  <rect x="72" y="248" width="166" height="56" rx="16" fill="none" stroke="#bf3989" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M300 200 Q240 210 200 248" stroke="#bf3989" stroke-width="2" fill="none"/>
+  <text x="300" y="190" font-size="14" font-weight="600" fill="#bf3989">bottom-left: Story Studio button</text>
+  <text x="300" y="208" font-size="12" fill="#59636e">click → editor opens</text>
+</svg>

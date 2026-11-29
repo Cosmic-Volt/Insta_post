@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" font-family="Segoe UI, Roboto, sans-serif">
+  <rect width="640" height="220" rx="16" fill="#202124"/>
+  <rect x="16" y="14" width="500" height="32" rx="16" fill="#35363a"/>
+  <text x="34" y="35" font-size="14" fill="#e8eaed">instagram.com</text>
+  <text x="540" y="37" font-size="20" fill="#e8eaed">🧩</text>
+  <rect x="532" y="14" width="34" height="32" rx="8" fill="none" stroke="#f28b82" stroke-width="2"/>
+  <rect x="300" y="58" width="300" height="120" rx="10" fill="#292a2d"/>
+  <text x="316" y="84" font-size="13" fill="#9aa0a6">Extensions</text>
+  <rect x="316" y="100" width="22" height="22" rx="6" fill="#f9d8ff"/><text x="321" y="117" font-size="13" fill="#31004a">✦</text>
+  <text x="348" y="117" font-size="14" fill="#e8eaed">Story Studio</text>
+  <text x="560" y="118" font-size="16" fill="#8ab4f8">📌</text>
+  <rect x="552" y="98" width="30" height="28" rx="6" fill="none" stroke="#f28b82" stroke-width="2"/>
+  <text x="24" y="120" font-size="15" fill="#e8eaed">1. Click the puzzle piece 🧩</text>
+  <text x="24" y="146" font-size="15" fill="#e8eaed">2. Pin 📌 Story Studio</text>
+  <text x="24" y="196" font-size="13" fill="#9aa0a6">Now the ✦ icon in the toolbar opens the editor.</text>
+</svg>
