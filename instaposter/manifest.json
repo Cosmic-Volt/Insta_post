@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Story Studio",
+  "version": "0.7.1",
+  "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, music – with Instagram built in.",
+  "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://*.fbcdn.net/*",
+    "https://*.cdninstagram.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "web_accessible_resources": [
+    { "resources": ["editor.html"], "matches": ["https://www.instagram.com/*"] }
+  ],
+  "action": { "default_title": "Open Story Studio" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["launcher.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["page.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ]
+}
