@@ -2,7 +2,7 @@
 
 ![Story Studio editor](docs/editor-story.jpg)
 
-A Chrome extension for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
+A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
 
 > **Unofficial.** Story Studio is not affiliated with, endorsed by, or connected to Instagram or Meta. It uses Instagram's private web endpoints through your own logged-in browser session. Automating Instagram may break its Terms of Use — use it on your own account, post at a human pace, and use at your own risk.
 
@@ -10,7 +10,7 @@ A Chrome extension for creating and publishing **Instagram stories and feed post
 
 ## Quick start, step by step
 
-You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Google Chrome. Edge and Brave work the same way. You also need an Instagram account. It takes about 3 minutes.
+You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instagram account. Music stories require a browser that can record MP4 video; Chrome and Edge 126 or newer support it.
 
 ### Step 1: Download from GitHub
 
@@ -21,17 +21,17 @@ You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Go
    - **macOS:** double-click the ZIP.
    - **Linux:** right-click → **Extract Here**, or run `unzip instaposter-main.zip`.
 4. Open the extracted folder and check that you can see **`manifest.json`** directly inside it, next to `editor.html`, `launcher.js` and the `docs` folder. This is the folder you'll select in Step 2.
-5. **Tip:** move the folder somewhere permanent, for example `Documents/instaposter`. Chrome loads it from that location every time, so don't delete or move it after installing.
+5. **Tip:** move the folder somewhere permanent, for example `Documents/instaposter`. Chrome and Edge load it from that location, so don't delete or move it after installing. Firefox temporary add-ons must be loaded again after restarting Firefox.
 
 ![Step 1 – Download ZIP](docs/step1-download.svg)
 
 ### Step 2: Turn on Developer mode and load the extension
 
-1. Open a new tab and type **`chrome://extensions`** in the address bar, then press **Enter**. On Edge use `edge://extensions`; on Brave use `brave://extensions`.
-2. In the **top-right corner**, turn on the **Developer mode** switch. Three new buttons appear on the left: *Load unpacked*, *Pack extension* and *Update*.
-3. Click **Load unpacked**.
-4. In the folder picker, open the folder from Step 1, the one that **contains `manifest.json`**. Select it and click **Select Folder** (on Mac, **Open**).
-5. A **Story Studio 0.7.0** card appears in the list. Make sure its switch is **on** (blue).
+1. In Chrome, open **`chrome://extensions`**. In Edge, open **`edge://extensions`**. To test in Firefox, open **`about:debugging#/runtime/this-firefox`**.
+2. In Chrome or Edge, turn on **Developer mode**. In Firefox, select **This Firefox** and then **Load Temporary Add-on…**.
+3. In Chrome or Edge, click **Load unpacked**. In Firefox, select the `manifest.json` file in the extension folder.
+4. In Chrome or Edge, choose the folder from Step 1 that **contains `manifest.json`**.
+5. A **Story Studio 0.8.0** card appears in the list. Make sure its switch is **on** (blue).
 6. If a red **Errors** button appears on the card, see *Setup problems* below.
 
 ![Step 2 – Developer mode and Load unpacked](docs/step2-load-unpacked.svg)
@@ -46,7 +46,7 @@ You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Go
 
 ### Step 4: Log in and open the editor
 
-1. Go to **https://www.instagram.com** in the same Chrome profile and **log in**. Story Studio uses this login and never asks for your password.
+1. Go to **https://www.instagram.com** in the same browser profile and **log in**. Story Studio uses this login and never asks for your password.
 2. A **✦ Story Studio** button appears in the **bottom-left corner** of the page. **Click it** to open the editor. You can also click the toolbar icon from Step 3.
 3. In the editor, the status chip at the top turns **green ("Logged in to Instagram")**. You're ready.
 
@@ -55,17 +55,17 @@ You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Go
 | What you see | Fix |
 |---|---|
 | **"Manifest file is missing or unreadable"** | You selected the wrong folder. Select the folder that has `manifest.json` directly inside it. Unzipping sometimes creates a folder inside a folder, so open one level deeper. |
-| **No "Load unpacked" button** | **Developer mode** (top-right of `chrome://extensions`) is off. Turn it on. |
+| **No "Load unpacked" button** | In Chrome or Edge, turn on **Developer mode** on the extensions page. Firefox uses **Load Temporary Add-on…** in `about:debugging`. |
 | **"Developer mode extensions" warning when Chrome starts** | Normal for extensions installed this way. Click ✕ to dismiss it. |
 | **No ✦ button on instagram.com** | Refresh the Instagram tab (F5). It is intentionally hidden on DM pages and while a post or popup is open. The toolbar icon always works. |
-| **Status chip is red, "Not logged in"** | Log in at instagram.com in **this** Chrome profile, then reload the editor. |
-| **Extension disappeared or shows an error after moving the folder** | Chrome loads it from the folder path. Put the folder back, or click **Remove** and **Load unpacked** again from its new location. |
-| **Work or school Chrome won't allow Developer mode** | Your organisation's policy blocks it. Use a personal Chrome profile. |
+| **Status chip is red, "Not logged in"** | Log in at instagram.com in **this** browser profile, then reload the editor. |
+| **Extension disappeared or shows an error after moving the folder** | Chrome and Edge load it from the folder path. Put the folder back, or click **Remove** and **Load unpacked** again from its new location. Firefox temporary add-ons must be reloaded after a browser restart. |
+| **Work or school browser won't allow developer extensions** | Your organisation's policy blocks them. Use a personal browser profile. |
 
 ### Updating to a new version
 
 1. Download the new ZIP from GitHub and unzip it **over the old folder** (replace the files).
-2. Go to `chrome://extensions` and click **↻** (reload) on the Story Studio card.
+2. Reload Story Studio from `chrome://extensions` (Chrome), `edge://extensions` (Edge), or `about:debugging` (Firefox).
 3. Close and reopen any instagram.com tabs.
 
 **Step 4 in pictures:** the ✦ button on instagram.com.
@@ -102,7 +102,7 @@ You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Go
 | **#Hashtags** | Type any tag; it becomes a tappable hashtag sticker. |
 | **Locations** | Live place search; the sticker becomes a tappable location. |
 | **Text stickers** | Decorative text in four styles. |
-| **Music** | Add any audio file, pick the exact 5–60 s clip (15 s default), set the volume — the story is rendered to an MP4 video with that audio. Optional "♫ Song title" label. |
+| **Music** | Add any audio file, pick the exact 5–60 s clip (15 s default), set the volume — the story is rendered to an MP4 video with that audio in browsers that support MP4 recording. Chrome and Edge 126 or newer support it. Optional "♫ Song title" label. |
 | **Sticker styling** | Drag anywhere, resize, choose white / dark / gradient pill or plain text, bring to front, delete. |
 | **Background** | Fill the frame or fit with a blurred backdrop; zoom, pan by dragging, background colour. |
 | **Save** | Export the finished story as `story.jpg` or `story.mp4` instead of posting. |
@@ -115,18 +115,17 @@ You need **Google Chrome**, version 126 or newer: menu ⋮ → Help → About Go
 ## Install
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or `git clone` it.
-2. Open **`chrome://extensions`** in Chrome (or Edge/Brave: `edge://extensions`, `brave://extensions`).
-3. Turn on **Developer mode** (top-right switch).
-4. Click **Load unpacked** and select the folder that contains `manifest.json`.
-5. Pin it: click the puzzle-piece icon 🧩 in the toolbar → pin **Story Studio**.
+2. In Chrome or Edge, open **`chrome://extensions`** or **`edge://extensions`**, turn on **Developer mode**, and click **Load unpacked**. Select the folder that contains `manifest.json`.
+3. In Firefox, open **`about:debugging#/runtime/this-firefox`**, select **Load Temporary Add-on…**, and select `manifest.json`. Firefox removes temporary add-ons when it closes.
+4. Pin it: click the puzzle-piece icon 🧩 in Chrome/Edge or the extensions icon in Firefox, then pin **Story Studio**.
 
-Requirements: Chrome 126 or newer (needed to record MP4 for music stories), and an Instagram account you're logged into at instagram.com in the same Chrome profile.
+Requirements: current Chrome or Edge, Firefox 142 or newer, and an Instagram account logged in at instagram.com in the same browser profile. Chrome and Edge 126 or newer are needed to record MP4 for music stories.
 
 ## Open the editor
 
 - On **instagram.com**, click the **✦ Story Studio** button in the **bottom-left corner**, just right of Instagram's sidebar (on phones, above the bottom tab bar). It opens the editor, or switches to it if it's already open. It steps aside while Instagram shows a post or other popup, in full-screen video, on DM pages (the chat list is there), and on Reels on phones.
 - Click the **Story Studio** icon in the toolbar, **or**
-- open `chrome-extension://<your-extension-id>/editor.html` — the ID is shown on the Story Studio card in `chrome://extensions`. Bookmark it for quick access.
+- open the extension's `editor.html` page from its browser details page (the extension URL scheme and ID vary by browser).
 
 There is no separate login: Story Studio uses the Instagram session already in your browser. The status chip in the top bar turns green (**Logged in to Instagram**) when it can reach your account.
 
@@ -175,12 +174,12 @@ Instagram only offers its licensed music library (the official music sticker wit
 
 | Problem | Fix |
 |---|---|
-| Status chip says **Not logged in** | Log in at instagram.com in this Chrome profile (or in the phone's **Instagram** view), then reload the editor. |
+| Status chip says **Not logged in** | Log in at instagram.com in this browser profile (or in the phone's **Instagram** view), then reload the editor. |
 | **No Instagram account named "…"** | Check the exact spelling — mentions need the exact username. |
-| Changes don't seem to apply after updating | `chrome://extensions` → ↻ on Story Studio, then close and reopen any instagram.com tabs and the editor. The editor's first log line shows both versions; they should match. |
+| Changes don't seem to apply after updating | Reload Story Studio on the browser's extensions page, then close and reopen any instagram.com tabs and the editor. The editor's first log line shows both versions; they should match. |
 | **Instagram** view stays blank | Story Studio falls back to an instagram.com tab automatically; posting still works. |
 | Post fails | Open **Activity** → **Diagnose**, then **Copy** the log. Every request and Instagram's reply is listed there. |
-| "This Chrome version cannot record MP4" | Update Chrome to 126+ (needed for music stories). |
+| Music story says MP4 recording is unavailable | Use a current Chrome or Edge version with MP4 recording support. Story and post image features work without MP4 recording. |
 
 ---
 
@@ -210,8 +209,8 @@ page.js                     runs in instagram.com's own page context: makes the 
 ### Privacy
 
 - Story Studio never sees or stores your password.
-- It only talks to instagram.com and Instagram's CDNs. Nothing is sent anywhere else; there is no analytics.
-- The Activity log stays on your computer; **Diagnose** never logs response bodies.
+- Story Studio has no analytics or developer backend. When you choose to post, your media, captions and post details are sent directly to Instagram using your existing browser session.
+- It only talks to instagram.com and Instagram's CDNs. The Activity log stays on your computer; **Diagnose** never logs response bodies.
 
 ---
 
@@ -220,7 +219,7 @@ page.js                     runs in instagram.com's own page context: makes the 
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest (MV3) |
-| `background.js` | Service worker: editor tab, phone-frame rules, message routing |
+| `background.js` | Background script/service worker: editor tab, phone-frame rules, message routing |
 | `bridge.js` | Content script relay on instagram.com |
 | `launcher.js` | The ✦ Story Studio button (bottom-left on instagram.com) that opens the editor |
 | `page.js` | Instagram requests (search, upload, configure, diagnostics) |

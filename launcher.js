@@ -36,11 +36,13 @@
       svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
       @media (max-width: 767px) { a { padding: 0; width: 44px; height: 44px; justify-content: center; } .t { display: none; } }
     </style>
-    <a href="${EDITOR}" target="_blank" rel="noopener" aria-label="Open Story Studio" title="Open Story Studio">
+    <a target="_blank" rel="noopener" aria-label="Open Story Studio" title="Open Story Studio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
       <span class="t">Story Studio</span>
     </a>`;
   const btn = root.querySelector('a');
+  // Set after parsing so the markup above stays a static string.
+  if (EDITOR) btn.href = EDITOR;
 
   // Bottom-left: desktop sidebar is 72px wide → sit 16px to its right.
   // Mobile: bottom tab bar is 50px tall → sit 16px above it.

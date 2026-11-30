@@ -706,7 +706,7 @@ const MP4_TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=a
 
 async function renderVideo(onProgress) {
   const mime = MP4_TYPES.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
-  if (!mime) throw new Error('This Chrome version cannot record MP4. Update Chrome (v126+) to post music stories.');
+  if (!mime) throw new Error('This browser cannot record MP4 video, which is required for music stories. Try a current version of Chrome or Edge.');
   const { start, len, volume } = musicWindow();
   log('info', `Rendering ${len.toFixed(1)} s video (${mime}), audio from ${start}s…`);
 
@@ -935,12 +935,34 @@ document.querySelectorAll('#viewtabs button').forEach((b) => (b.onclick = () => 
 async function startPhone() {
   if (!IS_EXT) {
     $('ig-msg').innerHTML = '<svg class="i"><use href="#i-logo"/></svg><strong>Instagram appears here</strong>'
-      + '<span>Load Story Studio as a Chrome extension to browse Instagram here.</span>'
+      + '<span>Load Story Studio as a browser extension to browse Instagram here.</span>'
       + '<button class="btn tonal" type="button" id="ig-back">Back to editor</button>';
     $('ig-back').onclick = () => showView('editor');
     return;
   }
-  const r = await chrome.runtime.sendMessage({ to: 'bg', cmd: 'enablePhone' }).catch((e) => ({ ok: false, error: String(e) }));
+  let editorTab;
+  try {
+    editorTab = await new Promise((resolve, reject) => {
+      chrome.tabs.getCurrent((tab) => {
+        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+        else resolve(tab);
+      });
+    });
+  } catch (e) {
+    const error = `Could not get the editor tab: ${e?.message || e}`;
+    $('ig-msg').textContent = error;
+    log('error', `Phone view unavailable: ${error}`);
+    return;
+  }
+  if (!Number.isInteger(editorTab?.id)) {
+    const error = 'Could not determine the editor tab for Instagram phone view.';
+    $('ig-msg').textContent = error;
+    log('error', error);
+    return;
+  }
+  const r = await chrome.runtime.sendMessage({
+    to: 'bg', cmd: 'enablePhone', args: { tabId: editorTab.id },
+  }).catch((e) => ({ ok: false, error: String(e) }));
   if (!r?.ok) {
     $('ig-msg').textContent = 'Could not embed Instagram – using an instagram.com tab instead.';
     log('error', `Phone view unavailable: ${r?.error}`);

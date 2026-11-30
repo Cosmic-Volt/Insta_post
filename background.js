@@ -143,7 +143,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg?.to === 'bg' && msg.cmd === 'enablePhone') {
-    enablePhone(sender.tab.id).then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: String(e?.message || e) }));
+    const tabId = msg.args?.tabId ?? sender.tab?.id;
+    if (!Number.isInteger(tabId)) {
+      sendResponse({ ok: false, error: 'Missing editor tab ID' });
+      return false;
+    }
+    enablePhone(tabId).then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: String(e?.message || e) }));
     return true;
   }
 
