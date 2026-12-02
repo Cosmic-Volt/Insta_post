@@ -96,6 +96,10 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 |---|---|
 | **Stories and posts** | Switch between **Story** and **Post** in the top bar. Each mode keeps its own work. |
 | **Live phone preview** | The phone frame shows the story or feed post as Instagram shows it. "Instagram look" adds the story chrome (progress bar, profile, reply bar) or the feed chrome (account, location, actions, caption). |
+| **Rotate and arrange** | Rotate any sticker with the Rotation slider. In a carousel, reorder slides with the ◀ ▶ buttons, drag and drop, or Alt+←/→. |
+| **Emoji, photo stickers and drawing** | Add emoji, drop in extra photos as resizable stickers, or draw with a pen or highlighter. All of it is baked into the image or video. |
+| **Close Friends** | Switch on "Close Friends only" to send a story to your Close Friends list only. |
+| **Poll, question and slider stickers** | Experimental. Drawn on the story always; Instagram's website may refuse to make them tappable, in which case Story Studio posts the drawn version and logs it. |
 | **Feed posts and carousels** | Portrait 4:5, square or landscape posts. Up to 10 images make a carousel. Includes caption (2,200 characters, with a hashtag counter), post location and people tags on each image. |
 | **The whole Instagram, built in** | Switch the phone to **Instagram** to use the real instagram.com: feed, reels, DMs, notifications and Instagram's own Create button. **Full size** expands it to fill the window. Story Studio also sends its requests through it, so no separate tab is needed. |
 | **@Mentions** | Type an exact username — the account is resolved to its user ID and the sticker becomes tappable on the story. |

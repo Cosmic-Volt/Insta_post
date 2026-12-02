@@ -13,7 +13,9 @@ const state = {
   zoom: 1,
   offX: 0, offY: 0,          // pan, as fraction of canvas size
   bgColor: '#111111',
-  stickers: [],              // {type,label,data,x,y,scale,style,box}
+  stickers: [],              // {type,label,data,x,y,scale,rot,style,box}
+  strokes: [],               // freehand drawing: {color,w,hl,pts:[{x,y}]}
+  drawing: false,            // draw mode on/off
   selected: -1,
   tab: 'mention',
   music: null,               // chosen music, see setMusic()
@@ -122,53 +124,149 @@ function drawBackground(c, w, h) {
 }
 
 function drawSticker(c, w, h, s, selected) {
-  const fs = Math.round(56 * s.scale * (w / W));
-  c.font = `700 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-  c.textBaseline = 'middle';
-  c.textAlign = 'center';
-  const tw = c.measureText(s.label).width;
-  const padX = fs * 0.55, padY = fs * 0.4;
-  const bw = tw + padX * 2, bh = fs + padY * 2;
+  const u = w / W;
   const cx = s.x * w, cy = s.y * h;
-  const x = cx - bw / 2, y = cy - bh / 2;
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(((s.rot || 0) * Math.PI) / 180);
+  let bw, bh;
 
-  if (s.style !== 'plain') {
-    c.save();
-    c.shadowColor = 'rgba(0,0,0,.25)';
-    c.shadowBlur = fs * 0.3;
-    if (s.style === 'gradient') {
-      const g = c.createLinearGradient(x, y, x + bw, y + bh);
-      g.addColorStop(0, '#833ab4'); g.addColorStop(0.5, '#e1306c'); g.addColorStop(1, '#f77737');
-      c.fillStyle = g;
-    } else {
-      c.fillStyle = s.style === 'dark' ? 'rgba(20,20,24,.92)' : '#ffffff';
-    }
-    c.beginPath();
-    c.roundRect(x, y, bw, bh, fs * 0.35);
-    c.fill();
-    c.restore();
-  }
-
-  if (s.style === 'plain') {
-    c.save();
-    c.shadowColor = 'rgba(0,0,0,.6)';
-    c.shadowBlur = fs * 0.25;
-    c.fillStyle = '#fff';
-    c.fillText(s.label, cx, cy);
-    c.restore();
+  if (s.type === 'image') {
+    const im = s.data.img;
+    bw = w * 0.45 * s.scale; bh = (bw * im.naturalHeight) / im.naturalWidth;
+    c.drawImage(im, -bw / 2, -bh / 2, bw, bh);
+  } else if (s.type === 'emoji') {
+    const fs = Math.round(170 * s.scale * u);
+    c.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif`;
+    c.textBaseline = 'middle'; c.textAlign = 'center';
+    c.fillText(s.label, 0, fs * 0.04);
+    bw = bh = fs * 1.2;
+  } else if (s.type === 'poll' || s.type === 'question' || s.type === 'slider') {
+    [bw, bh] = drawInteractive(c, w, s, u);
   } else {
-    c.fillStyle = s.style === 'light' ? COLORS[s.type] : '#ffffff';
-    c.fillText(s.label, cx, cy);
+    const fs = Math.round(56 * s.scale * u);
+    c.font = `700 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    c.textBaseline = 'middle';
+    c.textAlign = 'center';
+    const tw = c.measureText(s.label).width;
+    const padX = fs * 0.55, padY = fs * 0.4;
+    bw = tw + padX * 2; bh = fs + padY * 2;
+    const x = -bw / 2, y = -bh / 2;
+
+    if (s.style !== 'plain') {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.25)';
+      c.shadowBlur = fs * 0.3;
+      if (s.style === 'gradient') {
+        const g = c.createLinearGradient(x, y, x + bw, y + bh);
+        g.addColorStop(0, '#833ab4'); g.addColorStop(0.5, '#e1306c'); g.addColorStop(1, '#f77737');
+        c.fillStyle = g;
+      } else {
+        c.fillStyle = s.style === 'dark' ? 'rgba(20,20,24,.92)' : '#ffffff';
+      }
+      c.beginPath();
+      c.roundRect(x, y, bw, bh, fs * 0.35);
+      c.fill();
+      c.restore();
+    }
+
+    if (s.style === 'plain') {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.6)';
+      c.shadowBlur = fs * 0.25;
+      c.fillStyle = '#fff';
+      c.fillText(s.label, 0, 0);
+      c.restore();
+    } else {
+      c.fillStyle = s.style === 'light' ? COLORS[s.type] : '#ffffff';
+      c.fillText(s.label, 0, 0);
+    }
   }
 
-  s.box = { cx: s.x, cy: s.y, w: bw / w, h: bh / h };
+  s.box = { cx: s.x, cy: s.y, w: bw / w, h: bh / h, rot: s.rot || 0 };
 
   if (selected) {
-    c.save();
     c.strokeStyle = '#4da3ff';
     c.lineWidth = Math.max(2, w / 270);
     c.setLineDash([w / 90, w / 140]);
-    c.strokeRect(x - 6, y - 6, bw + 12, bh + 12);
+    c.strokeRect(-bw / 2 - 6, -bh / 2 - 6, bw + 12, bh + 12);
+  }
+  c.restore();
+}
+
+// Instagram-style poll / question / slider cards, drawn centred on the origin.
+// Always baked into the image, so they show even if Instagram doesn't make them tappable.
+function drawInteractive(c, w, s, u) {
+  const d = s.data;
+  const bw = w * 0.78 * s.scale;
+  const fs = 40 * u * s.scale;
+  const font = (wt, px) => `${wt} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const wrap = (text, maxW, px) => {
+    c.font = font(700, px);
+    const words = String(text).split(/\s+/); const lines = []; let line = '';
+    for (const wd of words) {
+      const t = line ? line + ' ' + wd : wd;
+      if (c.measureText(t).width > maxW && line) { lines.push(line); line = wd; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
+  };
+  const pad = fs * 0.7;
+  const lines = wrap(d.question || (s.type === 'question' ? 'Ask me a question' : 'Question'), bw - pad * 2, fs);
+  const textH = lines.length * fs * 1.25;
+  let bh;
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = fs * 0.4;
+  if (s.type === 'question') {
+    bh = pad * 2 + textH + fs * 2.6;
+    const g = c.createLinearGradient(-bw / 2, -bh / 2, bw / 2, bh / 2);
+    g.addColorStop(0, '#833ab4'); g.addColorStop(1, '#e1306c');
+    c.fillStyle = g; c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, fs * 0.6); c.fill();
+  } else {
+    bh = pad * 2 + textH + (s.type === 'poll' ? fs * 2.2 : fs * 1.9);
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-bw / 2, -bh / 2, bw, bh, fs * 0.6); c.fill();
+  }
+  c.restore();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = s.type === 'question' ? '#fff' : '#111';
+  c.font = font(700, fs);
+  lines.forEach((ln, i) => c.fillText(ln, 0, -bh / 2 + pad + fs * 0.62 + i * fs * 1.25));
+  const y0 = -bh / 2 + pad + textH;
+  if (s.type === 'poll') {
+    const oh = fs * 1.7, ow = (bw - pad * 2 - fs * 0.3) / 2;
+    [d.a || 'Yes', d.b || 'No'].forEach((txt, i) => {
+      const x = -bw / 2 + pad + i * (ow + fs * 0.3);
+      c.fillStyle = '#f0f0f3'; c.beginPath(); c.roundRect(x, y0 + fs * 0.2, ow, oh, fs * 0.4); c.fill();
+      c.fillStyle = '#111'; c.font = font(700, fs * 0.8);
+      c.fillText(String(txt).slice(0, 20), x + ow / 2, y0 + fs * 0.2 + oh / 2);
+    });
+  } else if (s.type === 'question') {
+    const ih = fs * 1.6;
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-bw / 2 + pad, y0 + fs * 0.4, bw - pad * 2, ih, fs * 0.4); c.fill();
+    c.fillStyle = '#8a8a93'; c.font = font(500, fs * 0.75);
+    c.fillText('Type something…', 0, y0 + fs * 0.4 + ih / 2);
+  } else {
+    const ty = y0 + fs * 0.95, tx0 = -bw / 2 + pad, tx1 = bw / 2 - pad;
+    c.fillStyle = '#d9d9de'; c.beginPath(); c.roundRect(tx0, ty - fs * 0.12, tx1 - tx0, fs * 0.24, fs * 0.12); c.fill();
+    const hx = tx0 + (tx1 - tx0) * 0.5;
+    c.font = font(400, fs * 1.4); c.fillStyle = '#111';
+    c.fillText(d.emoji || '😍', hx, ty);
+  }
+  return [bw, bh];
+}
+
+function drawStrokes(c, w, h) {
+  for (const st of state.strokes) {
+    if (!st.pts.length) continue;
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = st.color;
+    c.globalAlpha = st.hl ? 0.4 : 1;
+    c.lineWidth = st.w * w;
+    c.beginPath();
+    st.pts.forEach((p, i) => (i ? c.lineTo(p.x * w, p.y * h) : c.moveTo(p.x * w, p.y * h)));
+    if (st.pts.length === 1) c.lineTo(st.pts[0].x * w + 0.01, st.pts[0].y * h);
+    c.stroke();
     c.restore();
   }
 }
@@ -179,6 +277,7 @@ function render(c, w, h, ui = false) {
     if (s.type === 'usertag') { if (ui) drawUsertag(c, w, h, s, i === state.selected); } // tags are metadata, never exported
     else drawSticker(c, w, h, s, ui && i === state.selected);
   });
+  drawStrokes(c, w, h);
   if (ui && state.overlay && state.mode === 'story' && (state.img || state.stickers.length)) drawOverlay(c, w, h);
 }
 
@@ -254,7 +353,7 @@ function syncRange(el) {
   el.style.setProperty('--p', `${pct}%`);
   el.style.setProperty('--stop', pct >= 98 ? 'transparent' : 'var(--primary)'); // M3 stop dot hides under the handle
   const out = document.querySelector(`.val[data-for="${el.id}"]`);
-  if (out) out.textContent = el.dataset.fmt === '%' ? `${Math.round(el.value * 100)}%` : `${(+el.value).toFixed(1)}×`;
+  if (out) out.textContent = el.dataset.fmt === '%' ? `${Math.round(el.value * 100)}%` : el.dataset.fmt === 'deg' ? `${Math.round(el.value)}°` : `${(+el.value).toFixed(1)}×`;
 }
 
 // File pickers are real buttons (keyboard reachable) that open hidden inputs.
@@ -315,12 +414,26 @@ function pointerPos(e) {
 function hitTest(p) {
   for (let i = state.stickers.length - 1; i >= 0; i--) {
     const b = state.stickers[i].box;
-    if (b && Math.abs(p.x - b.cx) <= b.w / 2 && Math.abs(p.y - b.cy) <= b.h / 2) return i;
+    if (!b) continue;
+    // Move the pointer into the sticker's own (unrotated) frame, in canvas pixels.
+    const r = (-(b.rot || 0) * Math.PI) / 180;
+    const dx = (p.x - b.cx) * W, dy = (p.y - b.cy) * H;
+    const lx = dx * Math.cos(r) - dy * Math.sin(r), ly = dx * Math.sin(r) + dy * Math.cos(r);
+    if (Math.abs(lx) <= (b.w * W) / 2 && Math.abs(ly) <= (b.h * H) / 2) return i;
   }
   return -1;
 }
 canvas.addEventListener('pointerdown', (e) => {
   const p = pointerPos(e);
+  if (state.drawing) {
+    const hl = $('draw-tool').value === 'hl';
+    const st = { color: $('draw-color').value, hl, w: (hl ? 0.045 : 0.012) * +$('draw-size').value, pts: [p] };
+    state.strokes.push(st);
+    drag = { kind: 'draw', st };
+    canvas.setPointerCapture(e.pointerId);
+    redraw();
+    return;
+  }
   const i = hitTest(p);
   state.selected = i;
   if (i >= 0) {
@@ -335,6 +448,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const p = pointerPos(e);
+  if (drag.kind === 'draw') { drag.st.pts.push(p); redraw(); return; }
   if (drag.kind === 'sticker') {
     drag.s.x = Math.min(0.98, Math.max(0.02, p.x + drag.dx));
     drag.s.y = Math.min(0.98, Math.max(0.02, p.y + drag.dy));
@@ -357,7 +471,7 @@ const PLACEHOLDER = { mention: 'Username', hashtag: 'Hashtag', location: 'Search
 const PLACEHOLDER_POST = { mention: 'Username to tag', hashtag: 'Hashtag for the caption', location: 'Post location', text: 'Text on the image' };
 
 function addSticker(type, label, data = {}) {
-  const s = { type, label, data, x: 0.5, y: 0.3 + (state.stickers.length % 6) * 0.08, scale: 1, style: type === 'text' ? 'plain' : 'light', box: null };
+  const s = { type, label, data, x: 0.5, y: 0.3 + (state.stickers.length % 6) * 0.08, scale: 1, rot: 0, style: type === 'text' ? 'plain' : 'light', box: null };
   state.stickers.push(s);
   state.selected = state.stickers.length - 1;
   log('info', `Added ${type} sticker: ${label}`);
@@ -377,7 +491,7 @@ function updateSelCard() {
   const s = state.stickers[state.selected];
   $('sel-card').hidden = !s;
   if (!s) return;
-  const what = { usertag: 'People tag', mention: 'Mention · tappable', hashtag: 'Hashtag · tappable', location: 'Location · tappable', text: 'Text', music: 'Song label' }[s.type];
+  const what = { usertag: 'People tag', mention: 'Mention · tappable', hashtag: 'Hashtag · tappable', location: 'Location · tappable', text: 'Text', music: 'Song label', emoji: 'Emoji', image: 'Photo sticker', poll: 'Poll', question: 'Question box', slider: 'Emoji slider' }[s.type];
   const nm = $('sel-name');
   nm.textContent = '';
   const t1 = document.createElement('strong'); t1.textContent = s.type === 'usertag' ? '@' + s.label : s.label;
@@ -385,10 +499,14 @@ function updateSelCard() {
   nm.append(t1, t2);
   $('sel-size').value = s.scale;
   $('sel-style').value = s.style;
-  $('sel-style-row').hidden = s.type === 'usertag'; // tags use Instagram's fixed bubble style
+  const plainTypes = ['usertag', 'emoji', 'image', 'poll', 'question', 'slider'];
+  $('sel-style-row').hidden = plainTypes.includes(s.type); // these have fixed looks
+  $('sel-rot-row').hidden = s.type === 'usertag';
+  $('sel-rot').value = s.rot || 0;
   $('sel-front').hidden = s.type === 'usertag';
 }
 $('sel-size').oninput = (e) => { const s = state.stickers[state.selected]; if (s) { s.scale = +e.target.value; redraw(); } };
+$('sel-rot').oninput = (e) => { const s = state.stickers[state.selected]; if (s) { s.rot = +e.target.value; redraw(); } };
 $('sel-style').onchange = (e) => { const s = state.stickers[state.selected]; if (s) { s.style = e.target.value; redraw(); } };
 $('sel-del').onclick = deleteSelected;
 $('sel-front').onclick = () => {
@@ -765,12 +883,13 @@ const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); 
 
 function round(n) { return Math.round(n * 10000) / 10000; }
 
-function buildFields() {
-  const mentions = [], hashtags = [], locations = [], ids = new Set();
+function buildFields(skipInteractive = false) {
+  const mentions = [], hashtags = [], locations = [], polls = [], sliders = [], questions = [], ids = new Set();
+  const rid = () => String(Date.now()) + Math.floor(Math.random() * 1e6);
   for (const s of state.stickers) {
     const b = s.box;
     if (!b) continue;
-    const base = { x: round(b.cx), y: round(b.cy), z: 0, width: round(b.w), height: round(b.h), rotation: 0 };
+    const base = { x: round(b.cx), y: round(b.cy), z: 0, width: round(b.w), height: round(b.h), rotation: s.rot || 0 };
     if (s.type === 'mention') {
       mentions.push({ ...base, type: 'mention', user_id: String(s.data.pk), is_sticker: false, display_type: 'mention_username' });
       ids.add('mention_sticker');
@@ -780,6 +899,15 @@ function buildFields() {
     } else if (s.type === 'location') {
       locations.push({ ...base, type: 'location', location_id: String(s.data.pk), is_sticker: true });
       ids.add('location_sticker');
+    } else if (!skipInteractive && s.type === 'poll') {
+      polls.push({ ...base, is_sticker: true, poll_sticker: { poll_id: rid(), question: s.data.question || '', tallies: [{ text: s.data.a || 'Yes', count: 0, font_size: 28 }, { text: s.data.b || 'No', count: 0, font_size: 28 }], viewer_vote: 0, viewer_can_vote: true, finished: false } });
+      ids.add('polling_sticker_vibrant');
+    } else if (!skipInteractive && s.type === 'slider') {
+      sliders.push({ ...base, is_sticker: true, slider_sticker: { slider_id: rid(), question: s.data.question || '', emoji: s.data.emoji || '😍', background_color: '#ffffff', text_color: '#000000', viewer_can_vote: true, slider_vote_count: 0, slider_vote_average: 0 } });
+      ids.add('emoji_slider_sticker');
+    } else if (!skipInteractive && s.type === 'question') {
+      questions.push({ ...base, is_sticker: true, question_sticker: { question_id: rid(), question: s.data.question || 'Ask me a question', question_type: 'text', background_color: '#ffffff', text_color: '#000000', viewer_can_interact: false } });
+      ids.add('question_sticker_ama');
     }
   }
   const now = String(Math.floor(Date.now() / 1000));
@@ -794,6 +922,10 @@ function buildFields() {
   if (mentions.length) f.reel_mentions = JSON.stringify(mentions);
   if (hashtags.length) f.story_hashtags = JSON.stringify(hashtags);
   if (locations.length) f.story_locations = JSON.stringify(locations);
+  if (polls.length) f.story_polls = JSON.stringify(polls);
+  if (sliders.length) f.story_sliders = JSON.stringify(sliders);
+  if (questions.length) f.story_questions = JSON.stringify(questions);
+  if ($('close-friends').checked) f.audience = 'besties';
   // Instagram music sticker (experimental): tells Instagram which licensed
   // track and which 15 s window is used, so the story shows the song credit.
   const m = state.music;
@@ -842,14 +974,22 @@ async function postStory() {
       log('ok', `Dry run – ${state.music ? 'video' : 'photo'} story fields:`, fields);
       return;
     }
-    let r;
+    const send = async (f) => {
+      if (state.music) return call('postVideo', { video: videoDataUrl, cover: videoCover, w: VW, h: VH, durationMs: videoMs, fields: f });
+      return call('postPhoto', { image: exportPhoto(), w: W, h: H, fields: f });
+    };
+    let videoDataUrl, videoCover, videoMs;
     if (state.music) {
       const v = await renderVideo((p) => setBusy(true, `Rendering video… ${Math.round(p * 100)}%`));
       setBusy(true, 'Uploading video…');
-      r = await call('postVideo', { video: await blobToDataUrl(v.blob), cover: v.cover, w: VW, h: VH, durationMs: v.durationMs, fields });
-    } else {
-      setBusy(true, 'Uploading photo…');
-      r = await call('postPhoto', { image: exportPhoto(), w: W, h: H, fields });
+      videoDataUrl = await blobToDataUrl(v.blob); videoCover = v.cover; videoMs = v.durationMs;
+    } else setBusy(true, 'Uploading photo…');
+    let r = await send(fields);
+    const hasInteractive = state.stickers.some((s) => ['poll', 'question', 'slider'].includes(s.type));
+    if (!r?.ok && hasInteractive) {
+      log('error', 'Instagram refused the tappable poll/question/slider – posting the story with the stickers drawn on the image only.', r?.response);
+      setBusy(true, 'Retrying without tappable stickers…');
+      r = await send(buildFields(true));
     }
     if (r?.ok) log('ok', `✅ Story posted! media id ${r.mediaId}`);
     else log('error', `❌ Post failed: ${r?.error}`, r?.response);
@@ -881,6 +1021,47 @@ $('download').onclick = async () => {
   } finally {
     setBusy(false);
   }
+};
+
+// ---------------------------------------------------------------- emoji, photo stickers, drawing, interactive
+
+document.querySelectorAll('#emoji-grid .emoji-btn').forEach((b) => (b.onclick = () => addSticker('emoji', b.dataset.emoji)));
+
+$('sticker-img').onchange = (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || !f.type.startsWith('image/')) return;
+  readImage(f).then((img) => addSticker('image', 'Photo', { img })).catch((err) => log('error', err.message));
+};
+
+$('draw-on').onchange = (e) => {
+  state.drawing = e.target.checked;
+  $('draw-opts').hidden = !state.drawing;
+  canvas.classList.toggle('drawing', state.drawing);
+  if (state.drawing) { state.selected = -1; redraw(); }
+};
+$('draw-color').oninput = (e) => ($('draw-color-hex').textContent = e.target.value);
+$('draw-undo').onclick = () => { state.strokes.pop(); redraw(); };
+$('draw-clear').onclick = () => { state.strokes = []; redraw(); };
+
+let iKind = 'poll';
+document.querySelectorAll('#itabs button').forEach((b) => {
+  b.onclick = () => {
+    iKind = b.dataset.i;
+    setSegment('itabs', 'i', iKind);
+    $('i-opts').hidden = iKind !== 'poll';
+    $('i-emoji-row').hidden = iKind !== 'slider';
+    $('i-q-lbl').textContent = iKind === 'question' ? 'Prompt' : 'Question';
+    $('i-q').placeholder = iKind === 'question' ? 'Ask me a question' : iKind === 'slider' ? 'How much do you like it?' : 'Ask something…';
+  };
+});
+$('ix-add').onclick = () => {
+  const question = $('i-q').value.trim();
+  if (iKind !== 'question' && !question) return log('error', 'Type the question first.');
+  const data = { question, a: $('i-a').value.trim(), b: $('i-b').value.trim(), emoji: $('i-emoji').value.trim() };
+  const s = addSticker(iKind, { poll: 'Poll', question: 'Question', slider: 'Slider' }[iKind], data);
+  s.y = 0.5; redraw();
+  $('i-q').value = '';
 };
 
 // ---------------------------------------------------------------- notes
@@ -1084,8 +1265,8 @@ addEventListener('scroll', () => document.querySelector('.app-bar').classList.to
 // ---------------------------------------------------------------- Story / Post modes
 // Each mode keeps its own slides; a post can have up to 10 (carousel).
 
-const SLIDE_KEYS = ['img', 'fit', 'zoom', 'offX', 'offY', 'bgColor', 'stickers'];
-const blankSlide = () => ({ img: null, fit: 'cover', zoom: 1, offX: 0, offY: 0, bgColor: '#111111', stickers: [] });
+const SLIDE_KEYS = ['img', 'fit', 'zoom', 'offX', 'offY', 'bgColor', 'stickers', 'strokes'];
+const blankSlide = () => ({ img: null, fit: 'cover', zoom: 1, offX: 0, offY: 0, bgColor: '#111111', stickers: [], strokes: [] });
 const ASPECTS = { '4:5': [1080, 1350], '1:1': [1080, 1080], '1.91:1': [1080, 566] };
 const modes = {
   story: { slides: [blankSlide()], cur: 0 },
@@ -1219,9 +1400,24 @@ function renderSlides() {
     else b.style.background = s.bgColor;
     const n = document.createElement('span'); n.textContent = i + 1; b.appendChild(n);
     b.onclick = () => { saveSlide(); loadSlide(i); renderSlides(); updatePostChrome(); redraw(); box.querySelectorAll('.slide')[i]?.focus(); };
-    b.onkeydown = (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && m.slides.length > 1) { e.preventDefault(); e.stopPropagation(); removeSlide(i); } };
+    b.onkeydown = (e) => {
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); moveSlide(i, i + (e.key === 'ArrowLeft' ? -1 : 1)); return; }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && m.slides.length > 1) { e.preventDefault(); e.stopPropagation(); removeSlide(i); } };
     item.appendChild(b);
     if (m.slides.length > 1) {
+      item.draggable = true;
+      item.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-slide', String(i)); ev.dataTransfer.effectAllowed = 'move'; };
+      item.ondragover = (ev) => { if (ev.dataTransfer.types.includes('text/x-slide')) { ev.preventDefault(); item.classList.add('dragover'); } };
+      item.ondragleave = () => item.classList.remove('dragover');
+      item.ondrop = (ev) => { ev.preventDefault(); ev.stopPropagation(); item.classList.remove('dragover'); const from = +ev.dataTransfer.getData('text/x-slide'); if (Number.isInteger(from)) moveSlide(from, i); };
+      for (const [dir, cls, ch] of [[-1, 'l', '◀'], [1, 'r', '▶']]) {
+        if (i + dir < 0 || i + dir >= m.slides.length) continue;
+        const mv = document.createElement('button');
+        mv.type = 'button'; mv.className = 'mv ' + cls; mv.textContent = ch;
+        mv.setAttribute('aria-label', `Move slide ${i + 1} ${dir < 0 ? 'earlier' : 'later'}`);
+        mv.onclick = () => moveSlide(i, i + dir);
+        item.appendChild(mv);
+      }
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'x'; x.setAttribute('aria-label', `Remove slide ${i + 1}`); x.title = 'Remove';
       x.innerHTML = '<svg class="i"><use href="#i-close"/></svg>';
@@ -1237,6 +1433,19 @@ function renderSlides() {
     add.onclick = () => { addingSlide = true; $('file').click(); };
     box.appendChild(add);
   }
+}
+
+function moveSlide(from, to) {
+  const m = modes.post;
+  if (to < 0 || to >= m.slides.length || from === to) return;
+  saveSlide();
+  const curSlide = m.slides[m.cur];
+  const [s] = m.slides.splice(from, 1);
+  m.slides.splice(to, 0, s);
+  m.cur = m.slides.indexOf(curSlide);
+  renderSlides(); updatePostChrome(); redraw();
+  $('slides').querySelectorAll('.slide')[to]?.focus();
+  log('info', `Moved slide ${from + 1} to position ${to + 1}`);
 }
 
 function removeSlide(i) {

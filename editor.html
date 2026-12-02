@@ -177,6 +177,7 @@
         <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-tune"/></svg></span><h2>Selected sticker</h2></div>
         <div id="sel-name" class="sel-name"></div>
         <label class="field" id="sel-size-row"><span>Size <b class="val" data-for="sel-size"></b></span><input id="sel-size" type="range" min="0.4" max="3" step="0.01" value="1" data-fmt="x" /></label>
+        <label class="field" id="sel-rot-row"><span>Rotation <b class="val" data-for="sel-rot"></b></span><input id="sel-rot" type="range" min="-180" max="180" step="1" value="0" data-fmt="deg" /></label>
         <label class="field" id="sel-style-row"><span>Style</span>
           <select id="sel-style">
             <option value="light">White pill</option>
@@ -193,6 +194,48 @@
 
      </div>
      <div class="col">
+      <div class="card canvas-only" id="extras-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-add"/></svg></span><h2>Emoji, photos &amp; drawing</h2></div>
+        <div class="emoji-grid" id="emoji-grid"><button type="button" class="emoji-btn" data-emoji="😀" aria-label="Add 😀">😀</button><button type="button" class="emoji-btn" data-emoji="😂" aria-label="Add 😂">😂</button><button type="button" class="emoji-btn" data-emoji="😍" aria-label="Add 😍">😍</button><button type="button" class="emoji-btn" data-emoji="🥹" aria-label="Add 🥹">🥹</button><button type="button" class="emoji-btn" data-emoji="😎" aria-label="Add 😎">😎</button><button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Add 🔥">🔥</button><button type="button" class="emoji-btn" data-emoji="❤" aria-label="Add ❤">❤</button><button type="button" class="emoji-btn" data-emoji="️" aria-label="Add ️">️</button><button type="button" class="emoji-btn" data-emoji="✨" aria-label="Add ✨">✨</button><button type="button" class="emoji-btn" data-emoji="🎉" aria-label="Add 🎉">🎉</button><button type="button" class="emoji-btn" data-emoji="👍" aria-label="Add 👍">👍</button><button type="button" class="emoji-btn" data-emoji="🙏" aria-label="Add 🙏">🙏</button><button type="button" class="emoji-btn" data-emoji="💯" aria-label="Add 💯">💯</button><button type="button" class="emoji-btn" data-emoji="🌟" aria-label="Add 🌟">🌟</button><button type="button" class="emoji-btn" data-emoji="🎵" aria-label="Add 🎵">🎵</button><button type="button" class="emoji-btn" data-emoji="📍" aria-label="Add 📍">📍</button><button type="button" class="emoji-btn" data-emoji="☀" aria-label="Add ☀">☀</button><button type="button" class="emoji-btn" data-emoji="️" aria-label="Add ️">️</button><button type="button" class="emoji-btn" data-emoji="🌈" aria-label="Add 🌈">🌈</button><button type="button" class="emoji-btn" data-emoji="🎂" aria-label="Add 🎂">🎂</button><button type="button" class="emoji-btn" data-emoji="🍕" aria-label="Add 🍕">🍕</button><button type="button" class="emoji-btn" data-emoji="🐶" aria-label="Add 🐶">🐶</button><button type="button" class="emoji-btn" data-emoji="🌸" aria-label="Add 🌸">🌸</button><button type="button" class="emoji-btn" data-emoji="⭐" aria-label="Add ⭐">⭐</button><button type="button" class="emoji-btn" data-emoji="😭" aria-label="Add 😭">😭</button><button type="button" class="emoji-btn" data-emoji="🤩" aria-label="Add 🤩">🤩</button></div>
+        <input id="sticker-img" type="file" accept="image/*" hidden />
+        <button type="button" class="btn tonal file-btn" data-file="sticker-img"><svg class="i"><use href="#i-image"/></svg>Add photo sticker</button>
+        <label class="switch-row"><span>Draw on the canvas <small>Drag on the preview to draw</small></span><input id="draw-on" type="checkbox" class="switch" /></label>
+        <div id="draw-opts" class="stack" hidden>
+          <div class="grid-2">
+            <label class="field"><span>Pen</span>
+              <select id="draw-tool"><option value="pen">Pen</option><option value="hl">Highlighter</option></select>
+            </label>
+            <label class="field"><span>Colour</span>
+              <span class="color-field"><input id="draw-color" type="color" value="#ffffff" /><span id="draw-color-hex">#ffffff</span></span>
+            </label>
+          </div>
+          <label class="field"><span>Thickness <b class="val" data-for="draw-size"></b></span><input id="draw-size" type="range" min="0.5" max="4" step="0.1" value="1" data-fmt="x" /></label>
+          <div class="button-row">
+            <button type="button" id="draw-undo" class="btn outlined small">Undo stroke</button>
+            <button type="button" id="draw-clear" class="btn danger small"><svg class="i"><use href="#i-delete"/></svg>Clear drawing</button>
+          </div>
+        </div>
+      </div>
+      <div class="card story-only" id="interactive-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-comment"/></svg></span><h2>Poll, question &amp; slider</h2></div>
+        <div class="segmented" id="itabs" role="radiogroup" aria-label="Interactive sticker">
+          <button data-i="poll" class="active" role="radio" aria-checked="true">Poll</button>
+          <button data-i="question" role="radio" aria-checked="false">Question</button>
+          <button data-i="slider" role="radio" aria-checked="false">Slider</button>
+        </div>
+        <label class="field"><span id="i-q-lbl">Question</span><input id="i-q" maxlength="80" placeholder="Ask something…" /></label>
+        <div class="grid-2" id="i-opts">
+          <label class="field"><span>Option 1</span><input id="i-a" maxlength="20" value="Yes" /></label>
+          <label class="field"><span>Option 2</span><input id="i-b" maxlength="20" value="No" /></label>
+        </div>
+        <label class="field" id="i-emoji-row" hidden><span>Slider emoji</span><input id="i-emoji" maxlength="4" value="😍" /></label>
+        <button type="button" id="ix-add" class="btn tonal"><svg class="i"><use href="#i-add"/></svg>Add to story</button>
+        <p class="supporting">Experimental: the sticker is always drawn on your story. Instagram's website may not make it tappable; if it refuses, Story Studio posts the story without the tappable part and says so in the Activity log.</p>
+      </div>
+      <div class="card story-only" id="audience-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-heart"/></svg></span><h2>Audience</h2></div>
+        <label class="switch-row"><span>Close Friends only <small>Only your Close Friends list sees this story</small></span><input id="close-friends" type="checkbox" class="switch" /></label>
+      </div>
       <div class="card story-only">
         <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-music"/></svg></span><h2>Music</h2></div>
         <div class="segmented" id="mtabs" role="radiogroup" aria-label="Music source">
