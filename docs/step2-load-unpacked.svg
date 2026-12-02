@@ -11,7 +11,7 @@
   <rect x="16" y="106" width="136" height="44" rx="8" fill="none" stroke="#f28b82" stroke-width="2"/>
   <rect x="24" y="172" width="592" height="96" rx="10" fill="#292a2d"/>
   <rect x="40" y="190" width="40" height="40" rx="10" fill="#f9d8ff"/><text x="51" y="217" font-size="18" fill="#31004a">✦</text>
-  <text x="96" y="205" font-size="15" fill="#e8eaed">Story Studio  0.7.0</text>
+  <text x="96" y="205" font-size="15" fill="#e8eaed">Better Instagram Website  0.7.0</text>
   <text x="96" y="228" font-size="13" fill="#9aa0a6">Instagram stories and posts from your desktop…</text>
   <text x="40" y="256" font-size="12" fill="#9aa0a6">ID: (yours)   ·   ↻ reload after updating</text>
   <text x="168" y="133" font-size="14" fill="#f28b82">① turn on Developer mode  ② Load unpacked → pick the instaposter folder</text>

@@ -1,10 +1,10 @@
-# instaposter — Story Studio for Instagram
+# instaposter — Better Instagram Website for Instagram
 
-![Story Studio editor](docs/editor-story.jpg)
+![Better Instagram Website editor](docs/editor-story.jpg)
 
-A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, **notes**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
+A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
 
-> **Unofficial.** Story Studio is not affiliated with, endorsed by, or connected to Instagram or Meta. It uses Instagram's private web endpoints through your own logged-in browser session. Automating Instagram may break its Terms of Use — use it on your own account, post at a human pace, and use at your own risk.
+> **Unofficial.** Better Instagram Website is not affiliated with, endorsed by, or connected to Instagram or Meta. It uses Instagram's private web endpoints through your own logged-in browser session. Automating Instagram may break its Terms of Use — use it on your own account, post at a human pace, and use at your own risk.
 
 ---
 
@@ -31,7 +31,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 2. In Chrome or Edge, turn on **Developer mode**. In Firefox, select **This Firefox** and then **Load Temporary Add-on…**.
 3. In Chrome or Edge, click **Load unpacked**. In Firefox, select the `manifest.json` file in the extension folder.
 4. In Chrome or Edge, choose the folder from Step 1 that **contains `manifest.json`**.
-5. A **Story Studio 0.9.0** card appears in the list. Make sure its switch is **on** (blue).
+5. A **Better Instagram Website 0.9.5** card appears in the list. Make sure its switch is **on** (blue).
 6. If a red **Errors** button appears on the card, see *Setup problems* below.
 
 ![Step 2 – Developer mode and Load unpacked](docs/step2-load-unpacked.svg)
@@ -39,15 +39,15 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 ### Step 3: Pin it to the toolbar
 
 1. Click the **🧩 puzzle-piece** icon to the right of Chrome's address bar.
-2. Find **Story Studio** and click its **📌 pin**. The ✦ icon now stays in your toolbar.
+2. Find **Better Instagram Website** and click its **📌 pin**. The ✦ icon now stays in your toolbar.
 3. Clicking the ✦ icon opens the editor at any time.
 
 ![Step 3 – Pin the extension](docs/step3-pin.svg)
 
 ### Step 4: Log in and open the editor
 
-1. Go to **https://www.instagram.com** in the same browser profile and **log in**. Story Studio uses this login and never asks for your password.
-2. A **✦ Story Studio** button appears in the **bottom-left corner** of the page. **Click it** to open the editor. You can also click the toolbar icon from Step 3.
+1. Go to **https://www.instagram.com** in the same browser profile and **log in**. Better Instagram Website uses this login and never asks for your password.
+2. A **✦ Better Instagram Website** button appears in the **bottom-left corner** of the page. **Click it** to open the editor. You can also click the toolbar icon from Step 3.
 3. In the editor, the status chip at the top turns **green ("Logged in to Instagram")**. You're ready.
 
 ### Setup problems
@@ -65,7 +65,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 ### Updating to a new version
 
 1. Download the new ZIP from GitHub and unzip it **over the old folder** (replace the files).
-2. Reload Story Studio from `chrome://extensions` (Chrome), `edge://extensions` (Edge), or `about:debugging` (Firefox).
+2. Reload Better Instagram Website from `chrome://extensions` (Chrome), `edge://extensions` (Edge), or `about:debugging` (Firefox).
 3. Close and reopen any instagram.com tabs.
 
 **Step 4 in pictures:** the ✦ button on instagram.com.
@@ -99,9 +99,9 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 | **Rotate and arrange** | Rotate any sticker with the Rotation slider. In a carousel, reorder slides with the ◀ ▶ buttons, drag and drop, or Alt+←/→. |
 | **Emoji, photo stickers and drawing** | Add emoji, drop in extra photos as resizable stickers, or draw with a pen or highlighter. All of it is baked into the image or video. |
 | **Close Friends** | Switch on "Close Friends only" to send a story to your Close Friends list only. |
-| **Poll, question and slider stickers** | Experimental. Drawn on the story always; Instagram's website may refuse to make them tappable, in which case Story Studio posts the drawn version and logs it. |
+| **Poll, question and slider stickers** | Experimental. Drawn on the story always; Instagram's website may refuse to make them tappable, in which case Better Instagram Website posts the drawn version and logs it. |
 | **Feed posts and carousels** | Portrait 4:5, square or landscape posts. Up to 10 images make a carousel. Includes caption (2,200 characters, with a hashtag counter), post location and people tags on each image. |
-| **The whole Instagram, built in** | Switch the phone to **Instagram** to use the real instagram.com: feed, reels, DMs, notifications and Instagram's own Create button. **Full size** expands it to fill the window. Story Studio also sends its requests through it, so no separate tab is needed. |
+| **The whole Instagram, built in** | Better Instagram Website opens on **Instagram**: the real instagram.com in a tablet frame (mobile site) – feed, reels, DMs, notes with music, notifications and Instagram's own Create button. Better Instagram Website also sends its requests through it, so no separate tab is needed. |
 | **@Mentions** | Type an exact username — the account is resolved to its user ID and the sticker becomes tappable on the story. |
 | **#Hashtags** | Type any tag; it becomes a tappable hashtag sticker. |
 | **Locations** | Live place search; the sticker becomes a tappable location. |
@@ -111,7 +111,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 | **Background** | Fill the frame or fit with a blurred backdrop; zoom, pan by dragging, background colour. |
 | **Save** | Export the finished story as `story.jpg` or `story.mp4` instead of posting. |
 | **Dry run** | Log exactly what would be sent to Instagram, without posting. |
-| **Diagnose** | One click checks your login and every Instagram endpoint Story Studio uses (never logs your personal data). |
+| **Diagnose** | One click checks your login and every Instagram endpoint Better Instagram Website uses (never logs your personal data). |
 | **Light & dark** | Follows your system theme. |
 
 ---
@@ -121,17 +121,17 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or `git clone` it.
 2. In Chrome or Edge, open **`chrome://extensions`** or **`edge://extensions`**, turn on **Developer mode**, and click **Load unpacked**. Select the folder that contains `manifest.json`.
 3. In Firefox, open **`about:debugging#/runtime/this-firefox`**, select **Load Temporary Add-on…**, and select `manifest.json`. Firefox removes temporary add-ons when it closes.
-4. Pin it: click the puzzle-piece icon 🧩 in Chrome/Edge or the extensions icon in Firefox, then pin **Story Studio**.
+4. Pin it: click the puzzle-piece icon 🧩 in Chrome/Edge or the extensions icon in Firefox, then pin **Better Instagram Website**.
 
 Requirements: current Chrome or Edge, Firefox 142 or newer, and an Instagram account logged in at instagram.com in the same browser profile. Chrome and Edge 126 or newer are needed to record MP4 for music stories.
 
 ## Open the editor
 
-- On **instagram.com**, click the **✦ Story Studio** button in the **bottom-left corner**, just right of Instagram's sidebar (on phones, above the bottom tab bar). It opens the editor, or switches to it if it's already open. It steps aside while Instagram shows a post or other popup, in full-screen video, on DM pages (the chat list is there), and on Reels on phones.
-- Click the **Story Studio** icon in the toolbar, **or**
+- On **instagram.com**, click the **✦ Better Instagram Website** button in the **bottom-left corner**, just right of Instagram's sidebar (on phones, above the bottom tab bar). It opens the editor, or switches to it if it's already open. It steps aside while Instagram shows a post or other popup, in full-screen video, on DM pages (the chat list is there), and on Reels on phones.
+- Click the **Better Instagram Website** icon in the toolbar, **or**
 - open the extension's `editor.html` page from its browser details page (the extension URL scheme and ID vary by browser).
 
-There is no separate login: Story Studio uses the Instagram session already in your browser. The status chip in the top bar turns green (**Logged in to Instagram**) when it can reach your account.
+There is no separate login: Better Instagram Website uses the Instagram session already in your browser. The status chip in the top bar turns green (**Logged in to Instagram**) when it can reach your account.
 
 ---
 
@@ -149,11 +149,9 @@ There is no separate login: Story Studio uses the Instagram session already in y
    - Turn on **Dry run** (in Activity) first if you want to see what would be sent.
    - Or click **Save** to export the file instead.
 
-## How to make a note
+## Instagram view
 
-Switch the top bar to **Note**. Type up to 60 characters, choose who sees it (followers you follow back, or close friends), and optionally search Instagram's music library to attach a song. Click **Share note**.
-
-Notes can only use songs from Instagram's library (not your own audio files). Attaching a song through the website is experimental: if Instagram refuses it, Story Studio posts the note with "♫ Song – Artist" written into the text and says so in the Activity log. Use **Dry run** to see exactly what would be sent.
+Better Instagram Website opens on the **Instagram** tab: the real Instagram, shown as on a Samsung Galaxy Tab, logged in with your browser session. Because it is Instagram's mobile website, you can use its own features there – for example create a **note with music** (tap *Your note* in Messages) – exactly as on a phone. Press **Full screen** (below the tablet, bottom right) to show only the Instagram view on the whole screen, like F11; press Esc to leave. Inside the view, Better Instagram Website tells Instagram's page it is a portrait Android tablet, so Instagram's own story camera opens instead of asking you to rotate the device. Switch to **Editor** to design stories and posts with tappable mentions, hashtags, locations, polls, questions, sliders and music.
 
 ## How to make a feed post
 
@@ -168,13 +166,13 @@ Notes can only use songs from Instagram's library (not your own audio files). At
 5. Write the **Caption**.
 6. Click **Share post**, or **Save** to download the images (`post_1.jpg`, `post_2.jpg`, …).
 
-You can also use Instagram's own **Create** button inside the **Instagram** view, with **Full size** for the desktop layout. That's useful for reels, which Story Studio doesn't create.
+You can also use Instagram's own **Create** button inside the **Instagram** view. That's useful for reels, which Better Instagram Website doesn't create.
 
 ### Instagram's own music library
 
-Instagram only offers its licensed music library (the official music sticker with song credit) inside its **phone apps** — instagram.com has no music endpoints, and getting at them would require impersonating the official app, which Story Studio deliberately does not do. To get an official music sticker:
+Instagram only offers its licensed music library (the official music sticker with song credit) inside its **phone apps** — instagram.com has no music endpoints, and getting at them would require impersonating the official app, which Better Instagram Website deliberately does not do. To get an official music sticker:
 
-1. Build the story in Story Studio and click **Save**.
+1. Build the story in Better Instagram Website and click **Save**.
 2. Send the file to your phone and open it as a new story in the Instagram app.
 3. Add the **Music** sticker there (and re-add mentions in the app — mentions burned into a saved image are not tappable).
 
@@ -186,8 +184,8 @@ Instagram only offers its licensed music library (the official music sticker wit
 |---|---|
 | Status chip says **Not logged in** | Log in at instagram.com in this browser profile (or in the phone's **Instagram** view), then reload the editor. |
 | **No Instagram account named "…"** | Check the exact spelling — mentions need the exact username. |
-| Changes don't seem to apply after updating | Reload Story Studio on the browser's extensions page, then close and reopen any instagram.com tabs and the editor. The editor's first log line shows both versions; they should match. |
-| **Instagram** view stays blank | Story Studio falls back to an instagram.com tab automatically; posting still works. |
+| Changes don't seem to apply after updating | Reload Better Instagram Website on the browser's extensions page, then close and reopen any instagram.com tabs and the editor. The editor's first log line shows both versions; they should match. |
+| **Instagram** view stays blank | Better Instagram Website falls back to an instagram.com tab automatically; posting still works. |
 | Post fails | Open **Activity** → **Diagnose**, then **Copy** the log. Every request and Instagram's reply is listed there. |
 | Music story says MP4 recording is unavailable | Use a current Chrome or Edge version with MP4 recording support. Story and post image features work without MP4 recording. |
 
@@ -206,7 +204,7 @@ page.js                     runs in instagram.com's own page context: makes the 
 ```
 
 - Requests are made from inside instagram.com's own page, so they carry your normal session cookies and CSRF token — exactly like the website itself.
-- The phone view embeds instagram.com in an iframe. To allow that, Story Studio removes Instagram's frame-blocking headers **only for frames inside its own editor tab** (a session rule scoped to that tab ID, removed when the tab closes).
+- The phone view embeds instagram.com in an iframe. To allow that, Better Instagram Website removes Instagram's frame-blocking headers **only for frames inside its own editor tab** (a session rule scoped to that tab ID, removed when the tab closes).
 - Endpoints used (verified November 2026):
   - `POST /rupload_igphoto/…`, `POST /rupload_igvideo/…` – upload
   - `POST /api/v1/media/configure_to_story/` – publish a story (`reel_mentions`, `story_hashtags`, `story_locations`)
@@ -218,8 +216,8 @@ page.js                     runs in instagram.com's own page context: makes the 
 
 ### Privacy
 
-- Story Studio never sees or stores your password.
-- Story Studio has no analytics or developer backend. When you choose to post, your media, captions and post details are sent directly to Instagram using your existing browser session.
+- Better Instagram Website never sees or stores your password.
+- Better Instagram Website has no analytics or developer backend. When you choose to post, your media, captions and post details are sent directly to Instagram using your existing browser session.
 - It only talks to instagram.com and Instagram's CDNs. The Activity log stays on your computer; **Diagnose** never logs response bodies.
 
 ---
@@ -231,7 +229,7 @@ page.js                     runs in instagram.com's own page context: makes the 
 | `manifest.json` | Extension manifest (MV3) |
 | `background.js` | Background script/service worker: editor tab, phone-frame rules, message routing |
 | `bridge.js` | Content script relay on instagram.com |
-| `launcher.js` | The ✦ Story Studio button (bottom-left on instagram.com) that opens the editor |
+| `launcher.js` | The ✦ Better Instagram Website button (bottom-left on instagram.com) that opens the editor |
 | `page.js` | Instagram requests (search, upload, configure, diagnostics) |
 | `editor.html` / `editor.css` / `editor.js` | The editor UI (Material You) |
 

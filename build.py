@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build store-ready zips for Story Studio.
+"""Build store-ready zips for Better Instagram Website.
 
     python3 build.py            -> dist/instaposter-firefox-<ver>.zip
                                    dist/instaposter-edge-<ver>.zip   (also for Chrome)
@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-FILES = ["background.js", "bridge.js", "launcher.js", "page.js",
+FILES = ["background.js", "bridge.js", "launcher.js", "page.js", "mobile-shim.js",
          "editor.html", "editor.css", "editor.js", "LICENSE"]
 ICONS = sorted((ROOT / "icons").glob("icon-*.png"))
 

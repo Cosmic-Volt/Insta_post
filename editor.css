@@ -1,4 +1,4 @@
-/* Story Studio — Material You (Material 3).
+/* Better Instagram Website — Material You (Material 3).
    Tonal palette from a magenta seed; light + dark schemes; 4/8px grid. */
 
 :root {
@@ -148,7 +148,6 @@ h1 { margin: 0; font: 400 22px/28px var(--font-display); letter-spacing: 0; }
   :root { --phone-w: clamp(220px, calc((100vh - 330px) * 9 / 16), 280px); }
   .layout { gap: 24px; padding: 24px 16px 40px; }
 }
-.ig-wrap.expanded #ig-back { display: none; }
 
 @media (max-width: 720px) {
   :root { --phone-w: min(300px, 72vw); }
@@ -438,17 +437,6 @@ audio { width: 100%; height: 40px; border-radius: var(--r-full); }
 
 /* ---------- modes ---------- */
 body:not(.post-mode) .post-only, body.post-mode .story-only { display: none !important; }
-body:not(.note-mode) .note-only { display: none !important; }
-body.note-mode .story-only, body.note-mode .post-only, body.note-mode .canvas-only,
-body.note-mode #download, body.note-mode #phone-meta { display: none !important; }
-body.note-mode canvas, body.note-mode #drop-hint { display: none; }
-.note-prev { display: none; }
-body.note-mode .note-prev { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; color: #f5f5f5; padding: 24px; }
-.note-avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #f9d8ff, #ffd9df); }
-.note-bubble { order: -1; max-width: 80%; padding: 10px 16px; border-radius: 20px; background: #262626; box-shadow: 0 2px 8px rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 2px; text-align: center; }
-.note-prev-text { font-size: 14px; line-height: 18px; overflow-wrap: anywhere; }
-.note-prev-text.empty { opacity: .5; }
-.note-prev-song { font-size: 12px; line-height: 16px; opacity: .75; }
 .mode-switch { width: 280px; margin-left: auto; }
 .app-bar.scrolled { background: var(--surface-container); }
 h1 { white-space: nowrap; }
@@ -560,15 +548,6 @@ textarea:focus { outline: none; border-color: var(--primary); box-shadow: inset 
   left: calc(2px + (100% - 4px) * var(--endf, 0) - 2px); width: 4px; height: 32px; border-radius: 2px; background: var(--primary);
 }
 
-/* Instagram full-size view */
-.ig-expand { position: absolute; z-index: 3; right: 12px; bottom: 12px; box-shadow: var(--elev-3); }
-.stage:has(.ig-wrap.expanded) { z-index: 40; } /* lift the sticky stage's stacking context above the controls */
-.ig-wrap.expanded {
-  position: fixed; z-index: 30; inset: 88px 32px 24px; width: auto; aspect-ratio: auto;
-  border-radius: var(--r-l); box-shadow: var(--elev-3), 0 0 0 100vmax rgba(0,0,0,.45);
-}
-.ig-wrap.expanded .ig-expand { top: 12px; bottom: auto; }
-
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--outline-variant); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
 
@@ -582,3 +561,37 @@ canvas.drawing { cursor: crosshair; }
 .slide-item.dragover .slide { outline: 3px solid var(--primary); }
 .slide-item .mv { position: absolute; bottom: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; cursor: pointer; }
 .slide-item .mv.l { left: 2px; } .slide-item .mv.r { right: 2px; }
+
+
+/* Instagram view: a Galaxy Tab–style tablet frame (10:16), centred on its own.
+   It is sized from the window height (minus app bar, view switch and padding)
+   and never wider than the window. The Editor view puts the phone back on the
+   left beside the controls. */
+:root { --tab-w: max(280px, min(calc((100vh - 290px) * 10 / 16), calc(100vw - 64px), 760px)); }
+.view-switch { flex: none; }
+body.ig-mode .layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+body.ig-mode .controls,
+body.ig-mode #phone-meta,
+body.ig-mode #modetabs,
+body.ig-mode #download,
+body.ig-mode #post { display: none !important; }
+body.ig-mode .stage { position: static; width: calc(var(--tab-w) + 24px); max-height: none; margin: 0 auto; }
+body.ig-mode .view-switch { width: min(100%, 420px); align-self: center; }
+body.ig-mode .ig-wrap { width: var(--tab-w); aspect-ratio: 10 / 16; border-radius: 28px; }
+body.ig-mode .phone { border-radius: 40px; }
+body.ig-mode .phone::before { width: 10px; height: 10px; top: 13px; border-radius: 50%; } /* tablet front camera dot */
+@media (max-width: 720px) { :root { --tab-w: max(260px, calc(100vw - 56px)); } }
+
+/* Full screen button: bottom-right of the tablet frame's bezel, outside the
+   Instagram page so it covers nothing. */
+.ig-wrap { overflow: visible; }
+.ig-wrap iframe { border-radius: inherit; }
+.ig-full { position: absolute; z-index: 3; right: -12px; bottom: -64px; box-shadow: var(--elev-2); }
+body:not(.ig-mode) .ig-full { display: none; }
+body.ig-mode .stage { padding-bottom: 56px; }
+#ig-wrap:fullscreen {
+  width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #000;
+  display: grid; place-items: center;
+}
+#ig-wrap:fullscreen iframe { width: min(100vw, calc(100vh * 10 / 16)); height: 100vh; border-radius: 0; }
+#ig-wrap:fullscreen .ig-full { right: 16px; bottom: 16px; }

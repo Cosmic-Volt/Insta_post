@@ -1,4 +1,4 @@
-// Story Studio – runs in Instagram's own page context (MAIN world).
+// Better Instagram Website – runs in Instagram's own page context (MAIN world).
 // Requests made here are identical to the ones Instagram's web app makes, so
 // your login session is used. Talks to bridge.js via window.postMessage.
 // Every request/response is logged back to the editor (feedback loop).
@@ -6,7 +6,7 @@
 (() => {
   // Versioned so a newer copy takes over from an older one still running in
   // the tab (e.g. after the extension was reloaded without refreshing).
-  const VERSION = '0.9.0';
+  const VERSION = '0.9.5';
   if (window.__storyStudioPage === VERSION) return;
   window.__storyStudioPage = VERSION;
   const isCurrent = () => window.__storyStudioPage === VERSION;
@@ -60,6 +60,7 @@
   }
 
   const dataUrlToBlob = async (url) => (await fetch(url)).blob();
+
 
   // ---------- account ----------
 
@@ -421,54 +422,7 @@
     return result(r);
   }
 
-  // ---------- notes (text + optional song) ----------
-  // Instagram Notes: <= 60 characters, shown for 24 h in the DM inbox.
-  // audience 0 = followers you follow back, 1 = close friends.
-  // The song fields are experimental: the web client's accepted shape for a
-  // note song isn't documented, so on refusal we retry with the song in the text.
-  async function createNote(fields) {
-    return request('/api/v1/notes/create_note/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(fields).toString(),
-    });
-  }
-  const noteOk = (r) => r?.json && (r.json.status === 'ok' || r.json.note);
-
-  async function postNote({ text, audience = 0, track, mentions = [] }) {
-    text = String(text || '').trim();
-    if (!text && !track) return { ok: false, error: 'Write a note first.' };
-    if (text.length > 60) return { ok: false, error: 'A note can be at most 60 characters.' };
-    const base = { note_style: '0', audience: String(audience === 1 ? 1 : 0) };
-    // @mentions: resolve each exact username to its id (experimental field name).
-    const ids = [];
-    for (const u of [...new Set(mentions)].slice(0, 5)) {
-      const found = await lookupUsername(u);
-      if (found.length) ids.push(found[0].pk);
-      else log('error', `Skipping @${u}: no such account`);
-    }
-    if (ids.length) base.mentioned_user_ids = JSON.stringify(ids);
-    if (track) {
-      log('info', `Posting note with music: ${track.title}`);
-      const r = await createNote({
-        ...base,
-        text,
-        audio_asset_id: track.id,
-        audio_cluster_id: track.cluster || '',
-        music_params: JSON.stringify({ audio_asset_id: track.id, audio_cluster_id: track.cluster || '', progressive_download_url: track.url, title: track.title, display_artist: track.artist, audio_asset_start_time_in_ms: track.highlightMs || 0, overlap_duration_in_ms: 15000 }),
-      });
-      if (noteOk(r)) return { ok: true, music: true };
-      log('error', 'Instagram refused the note song – retrying with the song in the text.', short(r));
-      const label = `♫ ${track.title}${track.artist ? ' – ' + track.artist : ''}`;
-      const merged = (text ? `${text} ${label}` : label).slice(0, 60);
-      const r2 = await createNote({ ...base, text: merged });
-      return noteOk(r2) ? { ok: true, music: false, text: merged } : { ok: false, error: r2.json?.message || `HTTP ${r2.status}`, response: short(r2) };
-    }
-    const r = await createNote({ ...base, text });
-    return noteOk(r) ? { ok: true, music: false, text } : { ok: false, error: r.json?.message || `HTTP ${r.status}`, response: short(r) };
-  }
-
-  const handlers = { whoami, diagnose, search, musicSearch, postPhoto, postVideo, postFeed, postNote };
+  const handlers = { whoami, diagnose, search, musicSearch, postPhoto, postVideo, postFeed };
 
   window.addEventListener('message', async (e) => {
     const m = e.data;

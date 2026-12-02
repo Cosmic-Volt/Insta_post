@@ -1,4 +1,4 @@
-// Story Studio – editor.
+// Better Instagram Website – editor.
 'use strict';
 
 let W = 1080, H = 1920;             // current canvas size (story 9:16 or post aspect)
@@ -20,7 +20,7 @@ const state = {
   tab: 'mention',
   music: null,               // chosen music, see setMusic()
   overlay: true,             // show Instagram chrome on the preview
-  mode: 'story',             // 'story' | 'post' | 'note'
+  mode: 'story',             // 'story' | 'post'
   browseSession: crypto.randomUUID(),
   busy: false,
 };
@@ -999,7 +999,7 @@ async function postStory() {
     setBusy(false);
   }
 }
-$('post').onclick = () => (state.mode === 'note' ? publishNote() : state.mode === 'post' ? publishPost() : postStory());
+$('post').onclick = () => (state.mode === 'post' ? publishPost() : postStory());
 
 $('download').onclick = async () => {
   if (state.busy) return;
@@ -1064,78 +1064,6 @@ $('ix-add').onclick = () => {
   $('i-q').value = '';
 };
 
-// ---------------------------------------------------------------- notes
-
-let noteTrack = null;       // chosen Instagram track, or null
-let nTimer, nSeq = 0;
-
-const noteMentions = () => [...new Set([...$('note-text').value.matchAll(/(?:^|\s)@([a-z0-9._]{1,30})/gi)].map((m) => m[1].toLowerCase()))].slice(0, 5);
-
-function updateNotePreview() {
-  const text = $('note-text').value.trim();
-  const el = $('note-prev-text');
-  el.textContent = text || 'Your note';
-  el.classList.toggle('empty', !text);
-  const song = $('note-prev-song');
-  song.hidden = !noteTrack;
-  if (noteTrack) song.textContent = `♫ ${noteTrack.title}${noteTrack.artist ? ' · ' + noteTrack.artist : ''}`;
-  const men = noteMentions();
-  $('note-mentions').textContent = men.length ? `Tagging: ${men.map((m) => '@' + m).join(', ')}` : 'Tag people by typing @username in your note.';
-  $('note-count').textContent = `${$('note-text').value.length} / 60`;
-  $('note-song').hidden = !noteTrack;
-  $('note-song-name').textContent = noteTrack ? `${noteTrack.title}${noteTrack.artist ? ' – ' + noteTrack.artist : ''}` : '';
-}
-$('note-text').addEventListener('input', updateNotePreview);
-$('note-song-clear').onclick = () => { noteTrack = null; updateNotePreview(); };
-
-async function runNoteMusicSearch() {
-  const query = $('nq').value.trim();
-  const list = $('nresults');
-  if (!query) { list.innerHTML = ''; return; }
-  const seq = ++nSeq;
-  list.innerHTML = '<li class="sub">Searching Instagram music…</li>';
-  const r = await call('musicSearch', { query, browseSessionId: state.browseSession });
-  if (seq !== nSeq) return;
-  list.innerHTML = '';
-  if (!r?.ok) {
-    list.innerHTML = '<li class="sub">Instagram music not available – see log</li>';
-    log('error', r?.error || 'Music search failed');
-    return;
-  }
-  for (const t of r.tracks.slice(0, 15)) {
-    const li = document.createElement('li');
-    li.tabIndex = 0;
-    const txt = document.createElement('div');
-    txt.innerHTML = '<div></div><div class="sub"></div>';
-    txt.children[0].textContent = t.title;
-    txt.children[1].textContent = t.artist;
-    li.append(txt);
-    li.onclick = () => { noteTrack = t; $('nq').value = ''; list.innerHTML = ''; updateNotePreview(); log('info', `Note music selected: ${t.title}`); };
-    list.appendChild(li);
-  }
-  if (!r.tracks.length) list.innerHTML = '<li class="sub">No songs found</li>';
-}
-$('nq').addEventListener('input', () => { clearTimeout(nTimer); nTimer = setTimeout(runNoteMusicSearch, 400); });
-$('nq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(nTimer); runNoteMusicSearch(); } });
-
-async function publishNote() {
-  if (state.busy) return;
-  const text = $('note-text').value.trim();
-  if (!text && !noteTrack) return log('error', 'Write a note or choose a song first.');
-  const args = { text, audience: +$('note-audience').value, track: noteTrack, mentions: noteMentions() };
-  if ($('dry').checked) return log('ok', 'Dry run – note that would be sent:', { ...args, track: noteTrack && { id: noteTrack.id, title: noteTrack.title, artist: noteTrack.artist } });
-  setBusy(true, 'Sharing note…');
-  try {
-    const r = await call('postNote', args);
-    if (!r?.ok) return log('error', `❌ Note failed: ${r?.error}`, r?.response);
-    log('ok', r.music ? '✅ Note shared with music!' : `✅ Note shared${noteTrack ? ' (song added to the text – Instagram refused the music attachment)' : ''}.`);
-  } catch (e) {
-    log('error', `❌ ${e.message || e}`);
-  } finally {
-    setBusy(false);
-  }
-}
-
 // ---------------------------------------------------------------- init
 
 // Segmented buttons: one tab stop per group (roving tabindex) + arrow keys.
@@ -1168,7 +1096,7 @@ document.addEventListener('keydown', (e) => {
 $('overlay').onchange = (e) => { state.overlay = e.target.checked; redraw(); };
 
 // ---------------------------------------------------------------- Instagram phone view
-// Shows the real instagram.com inside the phone frame. Story Studio also sends
+// Shows the real instagram.com inside the phone frame. Better Instagram Website also sends
 // its Instagram requests through this frame, so no separate tab is needed.
 
 let igFrame = null;
@@ -1181,14 +1109,13 @@ function showView(v) {
   $('ig-wrap').hidden = v !== 'ig';
   $('phone-meta').style.visibility = v === 'editor' ? '' : 'hidden';
   document.body.classList.toggle('ig-mode', v === 'ig');
-  if (v !== 'ig') setExpanded(false);
 }
 document.querySelectorAll('#viewtabs button').forEach((b) => (b.onclick = () => showView(b.dataset.v)));
 
 async function startPhone() {
   if (!IS_EXT) {
     $('ig-msg').innerHTML = '<svg class="i"><use href="#i-logo"/></svg><strong>Instagram appears here</strong>'
-      + '<span>Load Story Studio as a browser extension to browse Instagram here.</span>'
+      + '<span>Load Better Instagram Website as a browser extension to browse Instagram here.</span>'
       + '<button class="btn tonal" type="button" id="ig-back">Back to editor</button>';
     $('ig-back').onclick = () => showView('editor');
     return;
@@ -1225,15 +1152,16 @@ async function startPhone() {
   igFrame.name = 'ss-phone';
   igFrame.src = 'https://www.instagram.com/';
   igFrame.title = 'Instagram';
-  igFrame.allow = 'autoplay; clipboard-write';
+  igFrame.allow = 'autoplay; clipboard-write; fullscreen';
   $('ig-wrap').appendChild(igFrame);
-  igFrame.onload = () => { $('ig-msg').hidden = true; $('ig-expand').hidden = false; };
+  igFrame.onload = () => { $('ig-msg').hidden = true; };
 }
 if (IS_EXT) {
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type !== 'phone-status') return;
     chrome.tabs.getCurrent((t) => {
       if (t?.id !== msg.tabId) return;
+      if (msg.loggedIn) { const st = $('status'); st.textContent = 'Logged in to Instagram'; st.className = 'pill ok'; st.title = st.textContent; }
       log(msg.loggedIn ? 'ok' : 'error', msg.loggedIn
         ? 'Instagram connected inside the phone – requests go through it.'
         : 'Instagram in the phone is not logged in – log in there (Instagram tab above) or at instagram.com.');
@@ -1241,23 +1169,22 @@ if (IS_EXT) {
   });
 }
 
-// Full-size Instagram: the same frame grows to fill the window (no reload).
-function setExpanded(on) {
-  const wrap = $('ig-wrap');
-  const was = wrap.classList.contains('expanded');
-  wrap.classList.toggle('expanded', on);
-  // Behave as a modal dialog while expanded.
-  if (on) { wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Instagram'); }
-  else { wrap.removeAttribute('role'); wrap.removeAttribute('aria-modal'); wrap.removeAttribute('aria-label'); }
-  [document.querySelector('.app-bar'), document.querySelector('.controls'), $('viewtabs'), $('phone-meta')].forEach((el) => (el.inert = on));
-  if (on || was) setTimeout(() => $('ig-expand').focus());
-  $('ig-expand-lbl').textContent = on ? 'Back to phone' : 'Full size';
-  $('ig-expand').title = on ? 'Back to the phone view (Esc)' : 'Show Instagram full size';
-  $('ig-expand').setAttribute('aria-expanded', String(on));
-  $('ig-expand').querySelector('use').setAttribute('href', on ? '#i-close' : '#i-expand');
+// Full screen: only the Instagram tablet view, on a black background (like F11,
+// via the browser's Fullscreen API; Esc leaves). The frame is not moved, so
+// Instagram does not reload.
+function syncFullBtn() {
+  const on = document.fullscreenElement === $('ig-wrap');
+  $('ig-full-lbl').textContent = on ? 'Exit full screen' : 'Full screen';
+  $('ig-full').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+  $('ig-full').querySelector('use').setAttribute('href', on ? '#i-fullscreen-exit' : '#i-fullscreen');
 }
-$('ig-expand').onclick = () => setExpanded(!$('ig-wrap').classList.contains('expanded'));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('ig-wrap').classList.contains('expanded')) setExpanded(false); });
+$('ig-full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('ig-wrap').requestFullscreen({ navigationUI: 'hide' });
+  } catch (e) { log('error', `Full screen not available: ${e.message || e}`); }
+};
+document.addEventListener('fullscreenchange', syncFullBtn);
 
 // M3 app bar: tint when content scrolls underneath.
 addEventListener('scroll', () => document.querySelector('.app-bar').classList.toggle('scrolled', scrollY > 4), { passive: true });
@@ -1303,16 +1230,8 @@ function setSegment(groupId, attr, value) {
 
 function setMode(mode) {
   if (mode === state.mode) return;
-  if (state.mode !== 'note') saveSlide();
+  saveSlide();
   state.mode = mode;
-  document.body.classList.toggle('note-mode', mode === 'note');
-  setSegment('modetabs', 'mode', mode);
-  if (mode === 'note') {
-    $('post-lbl').textContent = 'Share note';
-    updateNotePreview();
-    log('mode', 'Note · text with optional music');
-    return;
-  }
   const post = mode === 'post';
   document.body.classList.toggle('post-mode', post);
   setSegment('modetabs', 'mode', mode);
@@ -1601,13 +1520,14 @@ async function loadDemo() {
   redraw();
   if (!IS_EXT && new URLSearchParams(location.search).has('demo')) await loadDemo();
   if (!IS_EXT && new URLSearchParams(location.search).get('mode') === 'post') await loadPostDemo();
-  if (!IS_EXT && new URLSearchParams(location.search).get('view') === 'ig') showView('ig');
+  // Instagram (tablet view) opens first; the Editor is one tap away. Preview mode starts in the editor.
+  showView(IS_EXT || new URLSearchParams(location.search).get('view') === 'ig' ? 'ig' : 'editor');
   await startPhone();
   const r = await call('whoami');
   const st = $('status');
   if (IS_EXT) {
     const want = chrome.runtime.getManifest().version;
-    log('info', `Story Studio ${want}, Instagram tab script ${r?.version || 'unknown'}`);
+    log('info', `Better Instagram Website ${want}, Instagram tab script ${r?.version || 'unknown'}`);
     if (r?.version && r.version !== want) log('error', 'Version mismatch – refresh the instagram.com tab (F5).');
   }
   if (r?.ok && r.loggedIn) {

@@ -1,7 +1,7 @@
-// Story Studio – launcher button on www.instagram.com.
+// Better Instagram Website – launcher button on www.instagram.com.
 // A small button in the bottom-left corner, just right of Instagram's sidebar
 // (desktop) or above the bottom tab bar (mobile) – a spot Instagram leaves
-// empty. Click it to open the Story Studio editor. Lives in a closed Shadow
+// empty. Click it to open the Better Instagram Website editor. Lives in a closed Shadow
 // DOM so styles never leak either way, and steps aside while Instagram shows
 // a dialog or full-screen video.
 
@@ -36,9 +36,9 @@
       svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
       @media (max-width: 767px) { a { padding: 0; width: 44px; height: 44px; justify-content: center; } .t { display: none; } }
     </style>
-    <a target="_blank" rel="noopener" aria-label="Open Story Studio" title="Open Story Studio">
+    <a target="_blank" rel="noopener" aria-label="Open Better Instagram Website" title="Open Better Instagram Website">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
-      <span class="t">Story Studio</span>
+      <span class="t">Better Instagram Website</span>
     </a>`;
   const btn = root.querySelector('a');
   // Set after parsing so the markup above stays a static string.
@@ -64,7 +64,7 @@
     try {
       window.open(EDITOR, '_blank', 'noopener');
     } catch {
-      btn.title = 'Story Studio was updated – refresh this page';
+      btn.title = 'Better Instagram Website was updated – refresh this page';
     }
   });
 

@@ -1,7 +1,7 @@
-// Story Studio – service worker.
+// Better Instagram Website – service worker.
 // - Opens the editor tab.
 // - Lets the editor embed instagram.com in its phone frame (removes the
-//   frame-blocking headers, only for frames inside Story Studio's own tab).
+//   frame-blocking headers, only for frames inside Better Instagram Website's own tab).
 // - Relays editor commands to the Instagram page script, preferring the
 //   embedded phone frame and falling back to a regular instagram.com tab.
 
@@ -13,13 +13,25 @@ chrome.action.onClicked.addListener(() => {
 
 // ---------------------------------------------------------------- phone frame
 
-const ruleIds = (tabId) => [(tabId % 100000) * 10 + 1];
+const ruleIds = (tabId) => [(tabId % 100000) * 10 + 1, (tabId % 100000) * 10 + 2];
+
+// The Instagram view identifies as a Samsung Galaxy Tab S9 so Instagram serves its
+// mobile website, which has features the desktop site lacks (notes with music,
+// the story camera). The "Mobile" token is kept on purpose: without it Instagram
+// treats the tablet as a desktop and serves the desktop site again.
+// Only requests from Better Instagram Website's own tab are changed.
+const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 async function enablePhone(tabId) {
-  const [id] = ruleIds(tabId);
+  const [id, uaId] = ruleIds(tabId);
   await chrome.declarativeNetRequest.updateSessionRules({
-    removeRuleIds: [id],
+    removeRuleIds: [id, uaId],
     addRules: [{
+      id: uaId,
+      priority: 1,
+      action: { type: 'modifyHeaders', requestHeaders: [{ header: 'user-agent', operation: 'set', value: MOBILE_UA }] },
+      condition: { requestDomains: ['instagram.com'], resourceTypes: ['sub_frame', 'xmlhttprequest', 'script', 'other'], tabIds: [tabId] },
+    }, {
       id,
       priority: 1,
       action: {
@@ -29,7 +41,7 @@ async function enablePhone(tabId) {
           { header: 'content-security-policy', operation: 'remove' },
         ],
       },
-      // Only frames inside this Story Studio tab are affected.
+      // Only frames inside this Better Instagram Website tab are affected.
       condition: { requestDomains: ['instagram.com'], resourceTypes: ['sub_frame'], tabIds: [tabId] },
     }],
   });

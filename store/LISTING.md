@@ -1,4 +1,4 @@
-# Store submission kit – Story Studio 0.8.0
+# Store submission kit – Better Instagram Website 0.8.0
 
 Everything to paste into the Firefox Add-ons (AMO) and Microsoft Edge Add-ons forms.
 
@@ -16,7 +16,7 @@ Rebuild packages with `python3 build.py`.
 
 ## Name
 
-Story Studio
+Better Instagram Website
 
 ## Summary / short description (max 132 characters)
 
@@ -24,7 +24,7 @@ Create Instagram stories and posts on your desktop with tappable mentions, hasht
 
 ## Description
 
-Story Studio is a desktop editor for Instagram stories and feed posts. It uses the Instagram login already in your browser, so there is nothing new to sign in to.
+Better Instagram Website is a desktop editor for Instagram stories and feed posts. It uses the Instagram login already in your browser, so there is nothing new to sign in to.
 
 STORIES
 • Tappable @mentions, #hashtags and location stickers
@@ -45,12 +45,12 @@ AND
 • Light and dark theme
 
 HOW TO USE
-Log in at instagram.com, then click the ✦ Story Studio button in the bottom-left corner of Instagram or the toolbar icon.
+Log in at instagram.com, then click the ✦ Better Instagram Website button in the bottom-left corner of Instagram or the toolbar icon.
 
 PRIVACY
 No analytics, no tracking, no developer server. Your content goes only to Instagram, and only when you post.
 
-Story Studio is unofficial and is not affiliated with, endorsed by or connected to Instagram or Meta. Automating Instagram may conflict with its Terms of Use; use it on your own account at a human pace.
+Better Instagram Website is unofficial and is not affiliated with, endorsed by or connected to Instagram or Meta. Automating Instagram may conflict with its Terms of Use; use it on your own account at a human pace.
 
 ## Category
 
@@ -81,10 +81,10 @@ MIT
 
 ## Notes for reviewers (paste into both stores)
 
-Story Studio is an editor for Instagram stories and posts. To test it you need an Instagram account logged in at https://www.instagram.com in the same browser profile.
+Better Instagram Website is an editor for Instagram stories and posts. To test it you need an Instagram account logged in at https://www.instagram.com in the same browser profile.
 
 1. Open instagram.com and log in.
-2. Click the "✦ Story Studio" button in the bottom-left corner (or the toolbar icon). The editor opens in a new tab and shows "Logged in to Instagram".
+2. Click the "✦ Better Instagram Website" button in the bottom-left corner (or the toolbar icon). The editor opens in a new tab and shows "Logged in to Instagram".
 3. Add an image and a sticker, then turn on Activity → "Dry run" and click "Share story". Dry run logs the request without posting.
 
 Technical notes:

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Story Studio",
-  "version": "0.9.0",
+  "name": "Better Instagram Website",
+  "version": "0.9.5",
   "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, notes, music – with Instagram built in.",
   "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
@@ -33,13 +33,20 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open Story Studio",
+    "default_title": "Open Better Instagram Website",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"
     }
   },
   "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["mobile-shim.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
     {
       "matches": ["https://www.instagram.com/*"],
       "js": ["bridge.js"],

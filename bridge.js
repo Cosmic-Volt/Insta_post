@@ -1,4 +1,4 @@
-// Story Studio – content script (isolated world) on www.instagram.com.
+// Better Instagram Website – content script (isolated world) on www.instagram.com.
 // Relays commands from the extension to page.js, which runs inside
 // Instagram's own page context so requests use your logged-in session.
 
@@ -32,7 +32,7 @@
     });
   }
 
-  // Inside Story Studio's phone frame: tell the extension this frame can be
+  // Inside Better Instagram Website's phone frame: tell the extension this frame can be
   // used for Instagram requests (only if this session is logged in).
   if (window !== window.top) {
     const loggedIn = /(?:^|; )ds_user_id=/.test(document.cookie);

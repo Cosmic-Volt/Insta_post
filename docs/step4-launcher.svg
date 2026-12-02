@@ -7,9 +7,9 @@
   <rect x="440" y="256" width="176" height="44" rx="22" fill="#fff" stroke="#dbdbdb"/>
   <text x="500" y="283" font-size="14" font-weight="600" fill="#262626">Messages</text>
   <rect x="80" y="256" width="150" height="40" rx="12" fill="#f9d8ff"/>
-  <text x="94" y="282" font-size="15" font-weight="600" fill="#31004a">✦ Story Studio</text>
+  <text x="94" y="282" font-size="15" font-weight="600" fill="#31004a">✦ Better Instagram Website</text>
   <rect x="72" y="248" width="166" height="56" rx="16" fill="none" stroke="#bf3989" stroke-width="2" stroke-dasharray="5 4"/>
   <path d="M300 200 Q240 210 200 248" stroke="#bf3989" stroke-width="2" fill="none"/>
-  <text x="300" y="190" font-size="14" font-weight="600" fill="#bf3989">bottom-left: Story Studio button</text>
+  <text x="300" y="190" font-size="14" font-weight="600" fill="#bf3989">bottom-left: Better Instagram Website button</text>
   <text x="300" y="208" font-size="12" fill="#59636e">click → editor opens</text>
 </svg>
