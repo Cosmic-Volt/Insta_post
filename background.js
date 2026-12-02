@@ -19,7 +19,7 @@ const ruleIds = (tabId) => [(tabId % 100000) * 10 + 1, (tabId % 100000) * 10 + 2
 // mobile website, which has features the desktop site lacks (notes with music,
 // the story camera). The "Mobile" token is kept on purpose: without it Instagram
 // treats the tablet as a desktop and serves the desktop site again.
-// Only requests from Better Instagram Website's own tab are changed.
+// Only requests from the extension's own tab are changed.
 const MOBILE_UA = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 async function enablePhone(tabId) {

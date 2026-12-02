@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better Instagram Website",
-  "version": "0.9.5",
+  "version": "0.9.8",
   "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, notes, music – with Instagram built in.",
   "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [

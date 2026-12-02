@@ -35,4 +35,12 @@
   };
   def(S, 'orientation', () => orientation);
   def(window, 'orientation', () => 0);
+
+  // Hide the page scrollbar, as on a real tablet (scrolling still works).
+  const hideBars = () => {
+    const st = document.createElement('style');
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    (document.head || document.documentElement).appendChild(st);
+  };
+  if (document.documentElement) hideBars(); else document.addEventListener('DOMContentLoaded', hideBars, { once: true });
 })();

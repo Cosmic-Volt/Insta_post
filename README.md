@@ -1,8 +1,8 @@
-# instaposter — Better Instagram Website for Instagram
+# Better Instagram Website (instaposter)
 
-![Better Instagram Website editor](docs/editor-story.jpg)
+![Better Instagram Website – the Instagram tab in its tablet frame](docs/instagram-view.jpg)
 
-A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
+A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It opens on Instagram's **mobile website in a tablet frame** (notes with music, the story camera, DMs – things the desktop site lacks), with a **Create story** tab for stories and posts with tappable stickers, a live phone preview, and a Material You interface.
 
 > **Unofficial.** Better Instagram Website is not affiliated with, endorsed by, or connected to Instagram or Meta. It uses Instagram's private web endpoints through your own logged-in browser session. Automating Instagram may break its Terms of Use — use it on your own account, post at a human pace, and use at your own risk.
 
@@ -31,7 +31,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 2. In Chrome or Edge, turn on **Developer mode**. In Firefox, select **This Firefox** and then **Load Temporary Add-on…**.
 3. In Chrome or Edge, click **Load unpacked**. In Firefox, select the `manifest.json` file in the extension folder.
 4. In Chrome or Edge, choose the folder from Step 1 that **contains `manifest.json`**.
-5. A **Better Instagram Website 0.9.5** card appears in the list. Make sure its switch is **on** (blue).
+5. A **Better Instagram Website 0.9.8** card appears in the list. Make sure its switch is **on** (blue).
 6. If a red **Errors** button appears on the card, see *Setup problems* below.
 
 ![Step 2 – Developer mode and Load unpacked](docs/step2-load-unpacked.svg)
@@ -48,7 +48,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 
 1. Go to **https://www.instagram.com** in the same browser profile and **log in**. Better Instagram Website uses this login and never asks for your password.
 2. A **✦ Better Instagram Website** button appears in the **bottom-left corner** of the page. **Click it** to open the editor. You can also click the toolbar icon from Step 3.
-3. In the editor, the status chip at the top turns **green ("Logged in to Instagram")**. You're ready.
+3. Better Instagram Website opens on the **Instagram** tab, and the status chip at the top turns **green ("Logged in to Instagram")**. You're ready. Click **Create story** (or press **Alt+2**) to design a story or post; **Alt+1** goes back to Instagram. It reopens on the tab you used last.
 
 ### Setup problems
 
@@ -72,7 +72,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 
 ![Step 4 – The ✦ button on instagram.com](docs/step4-launcher.svg)
 
-**Step 5: Make a story.** Add an image (drop it on the phone or click **Choose image**). Then add a **Mention** (exact username + Enter), a **Hashtag**, a **Place** or **Text**, and drag the stickers into place. Optionally add music under **Music → Audio file**. Click **Share story**.
+**Step 5: Make a story.** Click the **Create story** tab. Add an image (drop it on the phone or click **Choose image**). Then add a **Mention** (exact username + Enter), a **Hashtag**, a **Place** or **Text**, and drag the stickers into place. Optionally add music under **Music → Audio file**. Click **Share story**.
 
 ![Step 5 – Story editor](docs/editor-story.jpg)
 
@@ -80,7 +80,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 
 ![Step 6 – Stickers and Activity](docs/step-stickers.jpg)
 
-**Step 7: Make a feed post or carousel.** Switch the top bar to **Post**. Pick the shape (4:5, square or landscape) and add up to 10 images. Tag people (drag the tag bubble onto the photo), write the caption, set a location, then click **Share post**.
+**Step 7: Make a feed post or carousel.** In **Create story**, switch the top bar to **Post**. Pick the shape (4:5, square or landscape) and add up to 10 images. Tag people (drag the tag bubble onto the photo), write the caption, set a location, then click **Share post**.
 
 ![Step 7 – Post mode](docs/editor-post.jpg)
 
@@ -88,7 +88,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 
 ![Dark mode](docs/editor-dark.jpg)
 
-> Screenshots show the editor in preview mode with sample content. Steps 1–4 are illustrations of Chrome and GitHub screens.
+> Screenshots show Better Instagram Website in preview mode with sample content (the Instagram tab shows its placeholder there; with the extension loaded it shows your Instagram). Steps 1–4 are illustrations of Chrome and GitHub screens.
 
 ## Features
 
@@ -101,7 +101,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 | **Close Friends** | Switch on "Close Friends only" to send a story to your Close Friends list only. |
 | **Poll, question and slider stickers** | Experimental. Drawn on the story always; Instagram's website may refuse to make them tappable, in which case Better Instagram Website posts the drawn version and logs it. |
 | **Feed posts and carousels** | Portrait 4:5, square or landscape posts. Up to 10 images make a carousel. Includes caption (2,200 characters, with a hashtag counter), post location and people tags on each image. |
-| **The whole Instagram, built in** | Better Instagram Website opens on **Instagram**: the real instagram.com in a tablet frame (mobile site) – feed, reels, DMs, notes with music, notifications and Instagram's own Create button. Better Instagram Website also sends its requests through it, so no separate tab is needed. |
+| **The whole Instagram, built in** | The **Instagram** tab shows the real instagram.com as on a Samsung Galaxy Tab (mobile site) – feed, reels, DMs, notes with music, the story camera, notifications. **Full screen** shows only Instagram on the whole screen. Better Instagram Website also sends its requests through it, so no separate tab is needed. |
 | **@Mentions** | Type an exact username — the account is resolved to its user ID and the sticker becomes tappable on the story. |
 | **#Hashtags** | Type any tag; it becomes a tappable hashtag sticker. |
 | **Locations** | Live place search; the sticker becomes a tappable location. |
@@ -125,7 +125,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 
 Requirements: current Chrome or Edge, Firefox 142 or newer, and an Instagram account logged in at instagram.com in the same browser profile. Chrome and Edge 126 or newer are needed to record MP4 for music stories.
 
-## Open the editor
+## Open Better Instagram Website
 
 - On **instagram.com**, click the **✦ Better Instagram Website** button in the **bottom-left corner**, just right of Instagram's sidebar (on phones, above the bottom tab bar). It opens the editor, or switches to it if it's already open. It steps aside while Instagram shows a post or other popup, in full-screen video, on DM pages (the chat list is there), and on Reels on phones.
 - Click the **Better Instagram Website** icon in the toolbar, **or**
@@ -149,9 +149,14 @@ There is no separate login: Better Instagram Website uses the Instagram session 
    - Turn on **Dry run** (in Activity) first if you want to see what would be sent.
    - Or click **Save** to export the file instead.
 
-## Instagram view
+## Instagram tab
 
-Better Instagram Website opens on the **Instagram** tab: the real Instagram, shown as on a Samsung Galaxy Tab, logged in with your browser session. Because it is Instagram's mobile website, you can use its own features there – for example create a **note with music** (tap *Your note* in Messages) – exactly as on a phone. Press **Full screen** (below the tablet, bottom right) to show only the Instagram view on the whole screen, like F11; press Esc to leave. Inside the view, Better Instagram Website tells Instagram's page it is a portrait Android tablet, so Instagram's own story camera opens instead of asking you to rotate the device. Switch to **Editor** to design stories and posts with tappable mentions, hashtags, locations, polls, questions, sliders and music.
+The **Instagram** tab is the real Instagram, logged in with your browser session, shown as Instagram's mobile website on a Samsung Galaxy Tab. Only this tab is changed; your normal instagram.com tabs stay on the desktop site.
+
+- **Notes with music** – open Messages, tap **Your note**, then the music button: Instagram's own song picker (For you, Trending, Saved, with previews).
+- **Stories** – tap **Your story** to use Instagram's mobile story camera (pick a photo, *Add to your story*). Instagram's mobile website has only basic story tools; for **mentions, hashtags, locations, polls, questions, sliders, music and carousels**, use the **Create story** tab.
+- **Full screen** – the button below the tablet (bottom right) shows only Instagram on the whole screen, like F11. Press **Esc** to leave.
+- **Shortcuts** – **Alt+1** Instagram, **Alt+2** Create story.
 
 ## How to make a feed post
 
@@ -182,7 +187,8 @@ Instagram only offers its licensed music library (the official music sticker wit
 
 | Problem | Fix |
 |---|---|
-| Status chip says **Not logged in** | Log in at instagram.com in this browser profile (or in the phone's **Instagram** view), then reload the editor. |
+| Status chip says **Not logged in** | Log in at instagram.com in this browser profile (or in the **Instagram** tab), then reload Better Instagram Website. |
+| Instagram tab asks to **rotate your device** or shows the desktop site | Reload Better Instagram Website on the extensions page, then reload its tab. Make sure the version in the Activity log is current. |
 | **No Instagram account named "…"** | Check the exact spelling — mentions need the exact username. |
 | Changes don't seem to apply after updating | Reload Better Instagram Website on the browser's extensions page, then close and reopen any instagram.com tabs and the editor. The editor's first log line shows both versions; they should match. |
 | **Instagram** view stays blank | Better Instagram Website falls back to an instagram.com tab automatically; posting still works. |

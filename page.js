@@ -6,7 +6,7 @@
 (() => {
   // Versioned so a newer copy takes over from an older one still running in
   // the tab (e.g. after the extension was reloaded without refreshing).
-  const VERSION = '0.9.5';
+  const VERSION = '0.9.8';
   if (window.__storyStudioPage === VERSION) return;
   window.__storyStudioPage = VERSION;
   const isCurrent = () => window.__storyStudioPage === VERSION;

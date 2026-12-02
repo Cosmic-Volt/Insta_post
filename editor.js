@@ -1109,14 +1109,22 @@ function showView(v) {
   $('ig-wrap').hidden = v !== 'ig';
   $('phone-meta').style.visibility = v === 'editor' ? '' : 'hidden';
   document.body.classList.toggle('ig-mode', v === 'ig');
+  try { localStorage.setItem('biw-view', v); } catch {} // reopen on the last used tab
 }
 document.querySelectorAll('#viewtabs button').forEach((b) => (b.onclick = () => showView(b.dataset.v)));
+// Alt+1 / Alt+2 switch between the Instagram and Create story tabs.
+document.addEventListener('keydown', (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || !['1', '2'].includes(e.key)) return;
+  e.preventDefault();
+  showView(e.key === '1' ? 'ig' : 'editor');
+  syncRoving();
+});
 
 async function startPhone() {
   if (!IS_EXT) {
     $('ig-msg').innerHTML = '<svg class="i"><use href="#i-logo"/></svg><strong>Instagram appears here</strong>'
       + '<span>Load Better Instagram Website as a browser extension to browse Instagram here.</span>'
-      + '<button class="btn tonal" type="button" id="ig-back">Back to editor</button>';
+      + '<button class="btn tonal" type="button" id="ig-back">Go to Create story</button>';
     $('ig-back').onclick = () => showView('editor');
     return;
   }
@@ -1521,7 +1529,10 @@ async function loadDemo() {
   if (!IS_EXT && new URLSearchParams(location.search).has('demo')) await loadDemo();
   if (!IS_EXT && new URLSearchParams(location.search).get('mode') === 'post') await loadPostDemo();
   // Instagram (tablet view) opens first; the Editor is one tap away. Preview mode starts in the editor.
-  showView(IS_EXT || new URLSearchParams(location.search).get('view') === 'ig' ? 'ig' : 'editor');
+  let lastView = null;
+  try { lastView = localStorage.getItem('biw-view'); } catch {}
+  const qView = new URLSearchParams(location.search).get('view');
+  showView(qView === 'ig' || qView === 'editor' ? qView : IS_EXT ? (lastView === 'editor' ? 'editor' : 'ig') : 'editor');
   await startPhone();
   const r = await call('whoami');
   const st = $('status');
