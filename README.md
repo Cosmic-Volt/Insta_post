@@ -2,7 +2,7 @@
 
 ![Story Studio editor](docs/editor-story.jpg)
 
-A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
+A browser extension for Chrome, Firefox and Edge for creating and publishing **Instagram stories and feed posts from your desktop**: tappable **@mentions**, **people tags**, **#hashtags**, **locations**, **carousels**, **notes**, text and **music**. It has a Material You interface, a live phone preview, and the full Instagram website built right in.
 
 > **Unofficial.** Story Studio is not affiliated with, endorsed by, or connected to Instagram or Meta. It uses Instagram's private web endpoints through your own logged-in browser session. Automating Instagram may break its Terms of Use — use it on your own account, post at a human pace, and use at your own risk.
 
@@ -31,7 +31,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 2. In Chrome or Edge, turn on **Developer mode**. In Firefox, select **This Firefox** and then **Load Temporary Add-on…**.
 3. In Chrome or Edge, click **Load unpacked**. In Firefox, select the `manifest.json` file in the extension folder.
 4. In Chrome or Edge, choose the folder from Step 1 that **contains `manifest.json`**.
-5. A **Story Studio 0.8.0** card appears in the list. Make sure its switch is **on** (blue).
+5. A **Story Studio 0.9.0** card appears in the list. Make sure its switch is **on** (blue).
 6. If a red **Errors** button appears on the card, see *Setup problems* below.
 
 ![Step 2 – Developer mode and Load unpacked](docs/step2-load-unpacked.svg)
@@ -144,6 +144,12 @@ There is no separate login: Story Studio uses the Instagram session already in y
 4. **Share story** (top-right). Music stories take as long as the clip to record, then upload.
    - Turn on **Dry run** (in Activity) first if you want to see what would be sent.
    - Or click **Save** to export the file instead.
+
+## How to make a note
+
+Switch the top bar to **Note**. Type up to 60 characters, choose who sees it (followers you follow back, or close friends), and optionally search Instagram's music library to attach a song. Click **Share note**.
+
+Notes can only use songs from Instagram's library (not your own audio files). Attaching a song through the website is experimental: if Instagram refuses it, Story Studio posts the note with "♫ Song – Artist" written into the text and says so in the Activity log. Use **Dry run** to see exactly what would be sent.
 
 ## How to make a feed post
 

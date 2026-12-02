@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Story Studio",
-  "version": "0.8.0",
-  "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, music – with Instagram built in.",
+  "version": "0.9.0",
+  "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, notes, music – with Instagram built in.",
   "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
     "https://www.instagram.com/*",

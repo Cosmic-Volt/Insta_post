@@ -18,7 +18,7 @@ const state = {
   tab: 'mention',
   music: null,               // chosen music, see setMusic()
   overlay: true,             // show Instagram chrome on the preview
-  mode: 'story',             // 'story' | 'post'
+  mode: 'story',             // 'story' | 'post' | 'note'
   browseSession: crypto.randomUUID(),
   busy: false,
 };
@@ -859,7 +859,7 @@ async function postStory() {
     setBusy(false);
   }
 }
-$('post').onclick = () => (state.mode === 'post' ? publishPost() : postStory());
+$('post').onclick = () => (state.mode === 'note' ? publishNote() : state.mode === 'post' ? publishPost() : postStory());
 
 $('download').onclick = async () => {
   if (state.busy) return;
@@ -882,6 +882,78 @@ $('download').onclick = async () => {
     setBusy(false);
   }
 };
+
+// ---------------------------------------------------------------- notes
+
+let noteTrack = null;       // chosen Instagram track, or null
+let nTimer, nSeq = 0;
+
+const noteMentions = () => [...new Set([...$('note-text').value.matchAll(/(?:^|\s)@([a-z0-9._]{1,30})/gi)].map((m) => m[1].toLowerCase()))].slice(0, 5);
+
+function updateNotePreview() {
+  const text = $('note-text').value.trim();
+  const el = $('note-prev-text');
+  el.textContent = text || 'Your note';
+  el.classList.toggle('empty', !text);
+  const song = $('note-prev-song');
+  song.hidden = !noteTrack;
+  if (noteTrack) song.textContent = `♫ ${noteTrack.title}${noteTrack.artist ? ' · ' + noteTrack.artist : ''}`;
+  const men = noteMentions();
+  $('note-mentions').textContent = men.length ? `Tagging: ${men.map((m) => '@' + m).join(', ')}` : 'Tag people by typing @username in your note.';
+  $('note-count').textContent = `${$('note-text').value.length} / 60`;
+  $('note-song').hidden = !noteTrack;
+  $('note-song-name').textContent = noteTrack ? `${noteTrack.title}${noteTrack.artist ? ' – ' + noteTrack.artist : ''}` : '';
+}
+$('note-text').addEventListener('input', updateNotePreview);
+$('note-song-clear').onclick = () => { noteTrack = null; updateNotePreview(); };
+
+async function runNoteMusicSearch() {
+  const query = $('nq').value.trim();
+  const list = $('nresults');
+  if (!query) { list.innerHTML = ''; return; }
+  const seq = ++nSeq;
+  list.innerHTML = '<li class="sub">Searching Instagram music…</li>';
+  const r = await call('musicSearch', { query, browseSessionId: state.browseSession });
+  if (seq !== nSeq) return;
+  list.innerHTML = '';
+  if (!r?.ok) {
+    list.innerHTML = '<li class="sub">Instagram music not available – see log</li>';
+    log('error', r?.error || 'Music search failed');
+    return;
+  }
+  for (const t of r.tracks.slice(0, 15)) {
+    const li = document.createElement('li');
+    li.tabIndex = 0;
+    const txt = document.createElement('div');
+    txt.innerHTML = '<div></div><div class="sub"></div>';
+    txt.children[0].textContent = t.title;
+    txt.children[1].textContent = t.artist;
+    li.append(txt);
+    li.onclick = () => { noteTrack = t; $('nq').value = ''; list.innerHTML = ''; updateNotePreview(); log('info', `Note music selected: ${t.title}`); };
+    list.appendChild(li);
+  }
+  if (!r.tracks.length) list.innerHTML = '<li class="sub">No songs found</li>';
+}
+$('nq').addEventListener('input', () => { clearTimeout(nTimer); nTimer = setTimeout(runNoteMusicSearch, 400); });
+$('nq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(nTimer); runNoteMusicSearch(); } });
+
+async function publishNote() {
+  if (state.busy) return;
+  const text = $('note-text').value.trim();
+  if (!text && !noteTrack) return log('error', 'Write a note or choose a song first.');
+  const args = { text, audience: +$('note-audience').value, track: noteTrack, mentions: noteMentions() };
+  if ($('dry').checked) return log('ok', 'Dry run – note that would be sent:', { ...args, track: noteTrack && { id: noteTrack.id, title: noteTrack.title, artist: noteTrack.artist } });
+  setBusy(true, 'Sharing note…');
+  try {
+    const r = await call('postNote', args);
+    if (!r?.ok) return log('error', `❌ Note failed: ${r?.error}`, r?.response);
+    log('ok', r.music ? '✅ Note shared with music!' : `✅ Note shared${noteTrack ? ' (song added to the text – Instagram refused the music attachment)' : ''}.`);
+  } catch (e) {
+    log('error', `❌ ${e.message || e}`);
+  } finally {
+    setBusy(false);
+  }
+}
 
 // ---------------------------------------------------------------- init
 
@@ -1050,8 +1122,16 @@ function setSegment(groupId, attr, value) {
 
 function setMode(mode) {
   if (mode === state.mode) return;
-  saveSlide();
+  if (state.mode !== 'note') saveSlide();
   state.mode = mode;
+  document.body.classList.toggle('note-mode', mode === 'note');
+  setSegment('modetabs', 'mode', mode);
+  if (mode === 'note') {
+    $('post-lbl').textContent = 'Share note';
+    updateNotePreview();
+    log('mode', 'Note · text with optional music');
+    return;
+  }
   const post = mode === 'post';
   document.body.classList.toggle('post-mode', post);
   setSegment('modetabs', 'mode', mode);
