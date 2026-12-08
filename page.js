@@ -6,7 +6,7 @@
 (() => {
   // Versioned so a newer copy takes over from an older one still running in
   // the tab (e.g. after the extension was reloaded without refreshing).
-  const VERSION = '0.9.8';
+  const VERSION = '0.10.5';
   if (window.__storyStudioPage === VERSION) return;
   window.__storyStudioPage = VERSION;
   const isCurrent = () => window.__storyStudioPage === VERSION;
@@ -28,8 +28,32 @@
     return appId;
   }
 
+  // ---------- CSRF token ----------
+  // Instagram rejects POSTs whose X-CSRFToken doesn't match the session. Inside
+  // the embedded phone frame the readable cookie can be stale, missing or
+  // duplicated (several csrftoken cookies), so gather every candidate and,
+  // after a "CSRF token missing or incorrect" reply, retry with the others.
+  const allCookies = (name) => [...document.cookie.matchAll(new RegExp('(?:^|; )' + name + '=([^;]+)', 'g'))].map((m) => m[1]);
+  const tokenFromHtml = (html) => (html.match(/"csrf_token"\s*:\s*"([^"]+)"/) || html.match(/"csrftoken"\s*:\s*"([^"]+)"/) || [])[1] || '';
+  let goodToken = '';
+  function csrfCandidates() {
+    const list = [goodToken, ...allCookies('csrftoken').reverse(), tokenFromHtml(document.documentElement.innerHTML)];
+    return list.filter((t, i) => t && list.indexOf(t) === i);
+  }
+  async function freshCsrfCandidates() {
+    // Loading a page makes Instagram (re)issue the csrftoken cookie and embeds the token in the HTML.
+    try {
+      const html = await (await fetch('/', { credentials: 'include', cache: 'no-store' })).text();
+      const list = [tokenFromHtml(html), ...allCookies('csrftoken').reverse()];
+      return list.filter((t, i) => t && list.indexOf(t) === i);
+    } catch {
+      return [];
+    }
+  }
+  const isCsrfFail = (status, json) => status === 403 && /csrf/i.test(json?.message || '');
+
   const baseHeaders = () => ({
-    'X-CSRFToken': cookie('csrftoken'),
+    'X-CSRFToken': csrfCandidates()[0] || '',
     'X-IG-App-ID': getAppId(),
     'X-ASBD-ID': '129477',
     'X-IG-WWW-Claim': sessionStorage.getItem('www-claim-v2') || '0',
@@ -39,14 +63,32 @@
   async function request(path, opts = {}) {
     const { quiet, ...fetchOpts } = opts;
     ownRequests.add(new URL(path, location.origin).href);
-    const res = await fetch(path, {
-      credentials: 'include',
-      ...fetchOpts,
-      headers: { ...baseHeaders(), ...(opts.headers || {}) },
-    });
-    const text = await res.text();
-    let json = null;
-    try { json = JSON.parse(text); } catch {}
+    const send = async (token) => {
+      const headers = { ...baseHeaders(), ...(opts.headers || {}) };
+      if (token) headers['X-CSRFToken'] = token;
+      const r = await fetch(path, { credentials: 'include', ...fetchOpts, headers });
+      const t = await r.text();
+      let j = null;
+      try { j = JSON.parse(t); } catch {}
+      return { res: r, text: t, json: j, token: headers['X-CSRFToken'] };
+    };
+    let { res, text, json, token } = await send();
+    const isPost = (opts.method || 'GET').toUpperCase() !== 'GET';
+    if (isPost && isCsrfFail(res.status, json)) {
+      const tried = new Set([token]);
+      const cookieCount = allCookies('csrftoken').length;
+      log('info', `${opts.method} ${path} → 403 CSRF; retrying with other tokens (${cookieCount} csrftoken cookie(s) visible)`);
+      for (const getList of [async () => csrfCandidates(), freshCsrfCandidates]) {
+        for (const t of await getList()) {
+          if (tried.has(t)) continue;
+          tried.add(t);
+          ({ res, text, json, token } = await send(t));
+          if (!isCsrfFail(res.status, json)) break;
+        }
+        if (!isCsrfFail(res.status, json)) break;
+      }
+    }
+    if (isPost && res.ok) goodToken = token;
     let summary;
     if (opts.quiet) summary = json ? '(json, contents hidden)' : '(html)';
     else if (json) summary = JSON.stringify(json).slice(0, 600);
@@ -422,7 +464,228 @@
     return result(r);
   }
 
-  const handlers = { whoami, diagnose, search, musicSearch, postPhoto, postVideo, postFeed };
+  // ---------- stories you're tagged in ----------
+  // When someone mentions you in their story, Instagram sends you a direct
+  // message of type reel_share / mention carrying the story. The activity feed
+  // also lists "mentioned you in their story"; it is used as a fallback.
+
+  const best = (list) => (list || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+  // The song on a story (music sticker), with the part of it the story plays.
+  function storyMusic(media) {
+    const holders = [...(media.story_music_stickers || []), media.music_metadata?.music_info, media.clips_metadata?.music_info].filter(Boolean);
+    for (const h of holders) {
+      const t = collectTracks(h)[0];
+      if (!t) continue;
+      let startMs = null, lengthMs = null;
+      walk(h, (o) => {
+        if (startMs == null && typeof o.audio_asset_start_time_in_ms === 'number') startMs = o.audio_asset_start_time_in_ms;
+        if (lengthMs == null && typeof o.overlap_duration_in_ms === 'number') lengthMs = o.overlap_duration_in_ms;
+      });
+      const track = mapTrack(t);
+      return { ...track, highlightMs: startMs ?? track.highlightMs, lengthMs: lengthMs || 15000 };
+    }
+    return null;
+  }
+
+  function mapMention(media, owner, sentAt) {
+    const img = best(media.image_versions2?.candidates);
+    const vid = best(media.video_versions);
+    const now = Date.now() / 1000;
+    const takenAt = media.taken_at || sentAt || 0;
+    const expiresAt = media.expiring_at || (takenAt ? takenAt + 86400 : 0);
+    return {
+      id: String(media.pk || media.id || '').split('_')[0],
+      userId: String(owner.pk || owner.pk_id || owner.id || ''),
+      username: owner.username || '',
+      pic: owner.profile_pic_url || '',
+      takenAt,
+      expired: !!expiresAt && expiresAt < now,
+      isVideo: media.media_type === 2 || !!vid,
+      imageUrl: img?.url || '',
+      videoUrl: vid?.url || '',
+      width: media.original_width || img?.width || 0,
+      height: media.original_height || img?.height || 0,
+      music: storyMusic(media),
+      // The original video file (has the poster's own audio baked in).
+      videoWidth: vid?.width || media.original_width || 0,
+      videoHeight: vid?.height || media.original_height || 0,
+      durationMs: Math.round((media.video_duration || 0) * 1000),
+    };
+  }
+
+  // Someone's live stories, full size (used when a mention in Messages isn't
+  // in the inbox list). mentionsMe marks stories that mention you.
+  async function reelMedia(id) {
+    const r = await request(`/api/v1/feed/reels_media/?reel_ids=${encodeURIComponent(id)}`, { quiet: true });
+    if (!r.json || r.json.status === 'fail') return { ok: false, error: `Instagram refused the story lookup (HTTP ${r.status}${r.json?.message ? ', ' + r.json.message : ''})` };
+    return { ok: true, reel: r.json.reels?.[id] || (r.json.reels_media || [])[0] || {} };
+  }
+
+  async function userStories({ userId, username }) {
+    let id = String(userId || '');
+    if (!id && username) id = (await userInfo({ username }))?.userId || '';
+    if (!id) return { ok: false, error: `Couldn't find @${username}.` };
+    const me = cookie('ds_user_id');
+    const rm = await reelMedia(id);
+    if (!rm.ok) return rm;
+    const reel = rm.reel;
+    const owner = { ...(reel.user || {}), pk: id, username: reel.user?.username || username };
+    const items = (reel.items || []).map((media) => {
+      let mentionsMe = false;
+      walk(media.reel_mentions || [], (o) => { if (String(o.user?.pk || o.user?.pk_id || o.user_id || '') === me) mentionsMe = true; });
+      return { ...mapMention(media, owner, media.taken_at), mentionsMe };
+    });
+    log('info', `@${owner.username} has ${items.length} live stor${items.length === 1 ? 'y' : 'ies'} (${items.filter((i) => i.mentionsMe).length} mention you)`);
+    return { ok: true, items };
+  }
+
+  // One specific story (from a button in Messages or the story viewer), found
+  // in this order: what Instagram's own page already loaded (capture.js),
+  // the chat it was sent in, the owner's live stories.
+  const fileOf = (u) => { try { return new URL(u, location.href).pathname.split('/').pop(); } catch { return ''; } };
+  const rawId = (m) => String(m.pk || m.id || '').split('_')[0];
+  function mentionsUser(media, me) {
+    let yes = false;
+    walk(media.reel_mentions || media.story_bloks_stickers || [], (o) => {
+      if (String(o.user?.pk || o.user?.pk_id || o.user?.id || o.user_id || '') === me) yes = true;
+    });
+    return yes;
+  }
+
+  async function findStory({ storyId, src, username, threadId }) {
+    const me = cookie('ds_user_id');
+    const want = src && !src.startsWith('blob:') ? fileOf(src) : '';
+    const user = String(username || '').toLowerCase();
+    const tried = [];
+    const best = (list) => {
+      let hit = null, score = 0;
+      for (const m of list) {
+        let s = 0;
+        if (storyId && rawId(m) === storyId) s = 3;
+        else if (want && (m.image_versions2?.candidates || []).some((c) => fileOf(c.url) === want)) s = 2;
+        else if (!storyId && !want && user && (m.user?.username || '').toLowerCase() === user && mentionsUser(m, me)) s = 1;
+        if (s > score || (s && s === score && (m.taken_at || 0) > (hit.taken_at || 0))) { hit = m; score = s; }
+      }
+      return hit;
+    };
+
+    const captured = [...(window.__biwCapture?.media.values() || [])];
+    let hit = best(captured);
+    tried.push(`page data: ${captured.length} items`);
+
+    if (!hit && threadId && /^\d+$/.test(threadId)) {
+      const r = await request(`/api/v1/direct_v2/threads/${threadId}/?limit=40`, { quiet: true });
+      const list = [];
+      walk(r.json, (o) => { if (o.reel_share?.media) list.push(o.reel_share.media); });
+      hit = best(list);
+      tried.push(`chat: HTTP ${r.status}, ${list.length} stories`);
+    }
+
+    let ownerId = '';
+    if (!hit && user) {
+      ownerId = (await userInfo({ username: user }))?.userId || '';
+      if (ownerId) {
+        const rm = await reelMedia(ownerId);
+        if (rm.ok) {
+          const items = rm.reel.items || [];
+          // Their story that mentions you, if the picture can't be matched.
+          hit = best(items) || items.filter((m) => mentionsUser(m, me)).sort((a, b) => b.taken_at - a.taken_at)[0] || (items.length === 1 ? items[0] : null);
+          tried.push(`their stories: ${items.length}`);
+        } else tried.push(rm.error);
+      } else tried.push(`couldn't look up @${user}`);
+    }
+
+    log(hit ? 'info' : 'error', `Find story: ${hit ? 'found' : 'not found'} (${tried.join('; ')})`);
+    if (!hit) return { ok: false, error: "Couldn't get the original story file. Tap the story to open it, then press Add to your story there.", tried };
+    const owner = hit.user || { pk: ownerId, username: user };
+    return { ok: true, item: mapMention(hit, { ...owner, username: owner.username || user }, hit.taken_at) };
+  }
+
+  // Profile picture + id for a username (for the reshare card header).
+  async function userInfo({ username }) {
+    const key = String(username || '').toLowerCase();
+    if (!/^[a-z0-9._]{1,30}$/.test(key)) return { ok: false, error: 'Bad username' };
+    const r = await request(`/api/v1/users/web_profile_info/?username=${encodeURIComponent(key)}`, { quiet: true });
+    const u = r.json?.data?.user;
+    if (u) return { ok: true, userId: String(u.id || u.pk || ''), username: u.username || key, pic: u.profile_pic_url_hd || u.profile_pic_url || '' };
+    // Fallback: the profile page itself.
+    const res = await fetch(`/${encodeURIComponent(key)}/`, { credentials: 'include' });
+    const html = await res.text();
+    const unesc = (s) => { try { return s ? JSON.parse(`"${s}"`) : ''; } catch { return ''; } };
+    const pic = unesc((html.match(/"profile_pic_url_hd":"([^"]+)"/) || html.match(/"profile_pic_url":"([^"]+)"/) || [])[1])
+      || ((html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1] || '').replace(/&amp;/g, '&');
+    const id = (html.match(/"profile_id":"(\d+)"/) || html.match(/"profilePage_(\d+)"/) || [])[1] || '';
+    log(pic ? 'info' : 'error', `Profile picture for @${key}: ${pic ? 'found' : 'not found'} (HTTP ${r.status}, ${res.status})`);
+    return pic || id ? { ok: true, userId: id, username: key, pic } : { ok: false, error: 'Profile not found' };
+  }
+
+  async function mentionsFromInbox(me) {
+    const r = await request('/api/v1/direct_v2/inbox/?persistentBadging=true&folder=&limit=40&thread_message_limit=20', { quiet: true });
+    if (!r.json) return { status: r.status, items: [] };
+    const items = [];
+    walk(r.json, (o) => {
+      const rs = o.reel_share;
+      if (o.item_type !== 'reel_share' || !rs || rs.type !== 'mention' || !rs.media) return;
+      if (String(o.user_id) === me) return; // a mention you sent to someone else
+      if (rs.mentioned_user_id && String(rs.mentioned_user_id) !== me) return;
+      const ts = o.timestamp ? Math.floor(Number(o.timestamp) / 1e6) : 0; // microseconds
+      items.push(mapMention(rs.media, rs.media.user || { pk: o.user_id }, ts));
+    });
+    return { status: r.status, items };
+  }
+
+  async function mentionsFromActivity() {
+    const r = await request('/api/v1/news/inbox/', { quiet: true });
+    if (!r.json) return { status: r.status, items: [] };
+    const found = [];
+    walk(r.json, (o) => {
+      const a = o.args;
+      if (!a || typeof a.text !== 'string' || !/mentioned you in (their|a) story/i.test(a.text)) return;
+      const m = (a.media || [])[0];
+      if (!m) return;
+      found.push({ storyId: String(m.id || '').split('_')[0], userId: String(a.profile_id || ''), username: a.profile_name || '', thumb: m.image || '', ts: Math.floor(a.timestamp || 0) });
+    });
+    if (!found.length) return { status: r.status, items: [] };
+    // Look the stories up in their owners' current reels for full-size media.
+    const ids = [...new Set(found.map((f) => f.userId).filter(Boolean))];
+    const full = new Map();
+    if (ids.length) {
+      const rr = await request(`/api/v1/feed/reels_media/?${ids.map((id) => 'reel_ids=' + id).join('&')}`, { quiet: true });
+      walk(rr.json, (o) => {
+        if ((o.image_versions2 || o.video_versions) && (o.pk || o.id)) full.set(String(o.pk || o.id).split('_')[0], o);
+      });
+    }
+    const items = found.map((f) => {
+      const media = full.get(f.storyId);
+      if (media) return mapMention(media, media.user || { pk: f.userId, username: f.username }, f.ts);
+      return { id: f.storyId, userId: f.userId, username: f.username, pic: '', takenAt: f.ts, expired: f.ts && f.ts + 86400 < Date.now() / 1000, isVideo: false, imageUrl: f.thumb, videoUrl: '', width: 0, height: 0, lowRes: true };
+    });
+    return { status: r.status, items };
+  }
+
+  async function storyMentions() {
+    const me = cookie('ds_user_id');
+    if (!me) return { ok: false, error: 'Not logged in to Instagram.' };
+    const statuses = [];
+    let items = [];
+    for (const source of [mentionsFromInbox, mentionsFromActivity]) {
+      try {
+        const r = await source(me);
+        statuses.push(r.status);
+        items.push(...r.items);
+      } catch (e) {
+        statuses.push(String(e?.message || e));
+      }
+      if (items.some((m) => !m.lowRes)) break;
+    }
+    const seen = new Map();
+    for (const m of items) if (m.imageUrl && m.username && (!seen.has(m.id) || seen.get(m.id).lowRes)) seen.set(m.id, m);
+    items = [...seen.values()].sort((a, b) => b.takenAt - a.takenAt);
+    log('info', `Found ${items.length} stor${items.length === 1 ? 'y' : 'ies'} mentioning you (HTTP ${statuses.join(', ')})`);
+    return { ok: true, items };
+  }
+
+  const handlers = { whoami, diagnose, search, musicSearch, postPhoto, postVideo, postFeed, storyMentions, userInfo, userStories, findStory };
 
   window.addEventListener('message', async (e) => {
     const m = e.data;

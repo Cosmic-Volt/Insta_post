@@ -38,6 +38,7 @@
     <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
     <symbol id="i-bug" viewBox="0 0 24 24"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></symbol>
     <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z"/></symbol>
   </svg>
 
@@ -81,6 +82,17 @@
         </div>
         <div id="ig-wrap" class="ig-wrap">
           <button id="ig-full" class="btn filled small ig-full" type="button" title="Show only Instagram on the whole screen (Esc to leave)" aria-label="Full screen"><svg class="i"><use href="#i-fullscreen"/></svg><span id="ig-full-lbl">Full screen</span></button>
+          <button id="ig-tags" class="btn tonal small ig-tags" type="button" aria-expanded="false" aria-controls="tag-panel" title="Stories where someone mentioned you"><svg class="i"><use href="#i-at"/></svg><span>Tagged you</span><span id="ig-tags-count" class="badge" hidden></span></button>
+          <div id="tag-panel" class="tag-panel" role="dialog" aria-labelledby="tag-title" hidden>
+            <div class="tag-head">
+              <strong id="tag-title">Stories you're tagged in</strong>
+              <button id="tag-refresh" class="btn icon" type="button" aria-label="Refresh" title="Refresh"><svg class="i"><use href="#i-refresh"/></svg></button>
+              <button id="tag-close" class="btn icon" type="button" aria-label="Close" title="Close"><svg class="i"><use href="#i-close"/></svg></button>
+            </div>
+            <p id="tag-status" class="supporting" aria-live="polite"></p>
+            <ul id="tag-list" class="tag-list"></ul>
+          </div>
+          <div id="ig-toast" class="ig-toast" role="status" aria-live="polite" hidden></div>
           <div id="ig-msg" class="ig-msg"><svg class="i"><use href="#i-logo"/></svg><strong>Loading Instagram…</strong><span>Your feed, stories and messages – right here in the phone.</span></div>
         </div>
       </div>

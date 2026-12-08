@@ -16,6 +16,7 @@ Better Instagram Website is a browser extension that lets you create and publish
 | Images, audio and video you add | To build your story or post | Stays in the editor tab. Sent to Instagram only when you click **Share**. |
 | Captions, @mentions, hashtags, people tags, locations | To publish them with your story or post | Sent to Instagram when you post. Usernames and place searches are sent to Instagram when you look them up. |
 | Your Instagram login session (cookies set by instagram.com) | To post as you | Better Instagram Website never reads, copies or stores your cookies or password. Requests run inside instagram.com's own page, so the browser attaches your existing session the same way the Instagram website does. |
+| Story and post media details that Instagram's own page loads while you browse (media IDs, file links, owner) | So **Add to your story** can repost the exact original file | Kept only in memory inside that Instagram page, and gone when it closes or reloads. Never stored or sent anywhere; the file is downloaded from Instagram only when you choose to repost. |
 | Activity log | To show you what happened | Kept only in the open editor tab and cleared when you close it. Never sent anywhere. |
 
 Better Instagram Website stores only a small temporary record (which browser tab and frame shows Instagram) in the browser's session storage. It is cleared when the browser closes.

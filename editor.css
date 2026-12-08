@@ -593,3 +593,52 @@ body.ig-mode .stage { padding-bottom: 56px; }
 }
 #ig-wrap:fullscreen iframe { width: min(100vw, calc(100vh * 10 / 16)); height: 100vh; border-radius: 0; }
 #ig-wrap:fullscreen .ig-full { right: 16px; bottom: 16px; }
+
+/* Repost status over the tablet (the Activity log is hidden in this view). */
+.ig-toast {
+  position: absolute; z-index: 5; left: 50%; top: 16px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 48px); padding: 10px 16px; border-radius: var(--r-m);
+  background: var(--inverse-surface); color: var(--inverse-on-surface); box-shadow: var(--elev-3);
+  font-size: 14px; line-height: 20px; text-align: center; pointer-events: none;
+}
+.ig-toast[hidden] { display: none; }
+.ig-toast.ok { background: var(--success-container); color: var(--on-success-container); }
+.ig-toast.error { background: var(--error-container); color: var(--on-error-container); }
+
+/* Stories you're tagged in: button bottom-left of the bezel, panel over the page. */
+.ig-tags { position: absolute; z-index: 3; left: -12px; bottom: -64px; box-shadow: var(--elev-2); }
+body:not(.ig-mode) .ig-tags { display: none; }
+#ig-wrap:fullscreen .ig-tags { left: 16px; bottom: 16px; }
+.badge {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-full);
+  background: var(--error); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+}
+.badge[hidden] { display: none; }
+.tag-panel {
+  position: absolute; z-index: 4; inset: 12px;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px;
+  border-radius: var(--r-xl); background: var(--surface-container-low); color: var(--on-surface);
+  box-shadow: var(--elev-3); overflow: hidden;
+}
+.tag-panel[hidden] { display: none; }
+#ig-wrap:fullscreen .tag-panel { inset: 24px max(24px, calc(50vw - 50vh * 10 / 16 + 24px)); }
+.tag-head { display: flex; align-items: center; gap: 4px; }
+.tag-head strong { flex: 1; font: 500 18px/24px var(--font-display); }
+.tag-panel .supporting { margin: 0; }
+.tag-list {
+  list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; align-content: start;
+}
+.tag-item { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: var(--r-l); background: var(--surface-container-high); }
+.tag-item.expired { opacity: .6; }
+.tag-thumb { position: relative; aspect-ratio: 9 / 16; border-radius: var(--r-m); overflow: hidden; background: #0d0b0d; }
+.tag-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tag-thumb .kind {
+  position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: var(--r-full);
+  background: rgba(0,0,0,.6); color: #fff; font-size: 11px; line-height: 16px;
+}
+.tag-who { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; }
+.tag-who img { width: 20px; height: 20px; border-radius: 50%; flex: none; background: var(--surface-container-highest); }
+.tag-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-when { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.tag-item .btn { width: 100%; justify-content: center; }

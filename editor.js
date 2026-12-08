@@ -13,7 +13,8 @@ const state = {
   zoom: 1,
   offX: 0, offY: 0,          // pan, as fraction of canvas size
   bgColor: '#111111',
-  stickers: [],              // {type,label,data,x,y,scale,rot,style,box}
+  repost: null,              // reshared story: {username, userId, avatar, box}
+  stickers: [],             // {type,label,data,x,y,scale,rot,style,box}
   strokes: [],               // freehand drawing: {color,w,hl,pts:[{x,y}]}
   drawing: false,            // draw mode on/off
   selected: -1,
@@ -61,6 +62,34 @@ async function mockCall(cmd, { query } = {}) {
       })),
     };
   }
+  if (cmd === 'storyMentions') {
+    const now = Date.now() / 1000;
+    const shot = (c1, c2) => {
+      const c = document.createElement('canvas'); c.width = 360; c.height = 640;
+      const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 360, 640);
+      g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, 360, 640);
+      return c.toDataURL('image/jpeg');
+    };
+    return {
+      ok: true,
+      items: [
+        { id: '1', userId: '1001', username: 'friend.one', pic: shot('#feda75', '#d62976'), takenAt: now - 3600, expired: false, isVideo: false, imageUrl: shot('#ff9a8b', '#7f5af0') },
+        { id: '2', userId: '1002', username: 'friend.two', pic: '', takenAt: now - 5 * 3600, expired: false, isVideo: true, imageUrl: shot('#43cea2', '#185a9d'),
+          music: { id: '3001', cluster: '4001', title: 'No. 1 Party Anthem', artist: 'Arctic Monkeys', url: 'preview', durationMs: 30000, highlightMs: 8000, lengthMs: 15000 } },
+      ],
+    };
+  }
+  if (cmd === 'userStories') return { ok: true, items: [] };
+  if (cmd === 'findStory') {
+    return arguments[1]?.storyId === '404'
+      ? { ok: false, error: "Couldn't get the original story file. Tap the story to open it, then press Add to your story there.", tried: ['page data: 0 items'] }
+      : { ok: true, item: { id: '3555', userId: '77', username: arguments[1]?.username || 'someone', pic: '', takenAt: Date.now() / 1000 - 7200, expired: false, isVideo: false, imageUrl: 'icons/icon-128.png', videoUrl: '' } };
+  }
+  if (cmd === 'userInfo') {
+    const c = document.createElement('canvas'); c.width = c.height = 80;
+    const x = c.getContext('2d'); x.fillStyle = '#4f5bd5'; x.fillRect(0, 0, 80, 80);
+    return { ok: true, userId: '1002', pic: c.toDataURL() };
+  }
   return { ok: true, mediaId: 'preview', preview: true };
 }
 
@@ -103,7 +132,75 @@ $('log-copy').onclick = async () => {
 
 const COLORS = { mention: '#8a3ab9', hashtag: '#e1306c', location: '#5851db', text: '#111111', music: '#111111' };
 
+// Two background colours (top and bottom) taken from the story itself, like
+// Instagram's reshare backdrop.
+function repostColors(img) {
+  if (img.__colors) return img.__colors;
+  const c = document.createElement('canvas');
+  c.width = 1; c.height = 2;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, 0, 0, 1, 2);
+  const d = x.getImageData(0, 0, 1, 2).data;
+  const tone = (i) => `rgb(${[0, 1, 2].map((k) => Math.round(d[i + k] * 0.7 + 45)).join(',')})`;
+  return (img.__colors = [tone(0), tone(4)]);
+}
+
+// A reshared story: the original as a rounded card on its own colours, with
+// the owner's picture and name in its top-left corner (tappable on Instagram).
+function drawRepost(c, w, h, img) {
+  const rp = state.repost;
+  const [top, bottom] = repostColors(img);
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, top); g.addColorStop(1, bottom);
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const s = Math.min(w / iw, h / ih) * state.zoom;
+  const dw = iw * s, dh = ih * s;
+  const x = (w - dw) / 2 + state.offX * w, y = (h - dh) / 2 + state.offY * h;
+  const r = dw * 0.04;
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = w * 0.03; c.shadowOffsetY = w * 0.008;
+  c.fillStyle = '#000';
+  c.beginPath(); c.roundRect(x, y, dw, dh, r); c.fill();
+  c.restore();
+  c.save();
+  c.beginPath(); c.roundRect(x, y, dw, dh, r); c.clip();
+  c.drawImage(img, x, y, dw, dh);
+  const scrim = c.createLinearGradient(0, y, 0, y + dw * 0.18);
+  scrim.addColorStop(0, 'rgba(0,0,0,.4)'); scrim.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = scrim; c.fillRect(x, y, dw, dw * 0.18);
+  c.restore();
+
+  // owner: avatar + username
+  const pad = dw * 0.035, av = dw * 0.075, gap = dw * 0.025, fs = dw * 0.04;
+  const ax = x + pad, ay = y + pad, mid = ay + av / 2;
+  c.save();
+  c.beginPath(); c.arc(ax + av / 2, mid, av / 2, 0, Math.PI * 2); c.closePath();
+  c.fillStyle = '#8e8e8e'; c.fill();
+  if (rp.avatar) {
+    c.save(); c.clip(); c.drawImage(rp.avatar, ax, ay, av, av); c.restore();
+  } else {
+    c.fillStyle = '#fff'; c.font = `600 ${av * 0.5}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText((rp.username[0] || '?').toUpperCase(), ax + av / 2, mid);
+  }
+  c.lineWidth = Math.max(1, av * 0.05); c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke();
+  c.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = fs * 0.3;
+  c.fillStyle = '#fff';
+  c.fillText(rp.username, ax + av + gap, mid);
+  const tw = c.measureText(rp.username).width;
+  c.restore();
+  const bw = av + gap + tw + pad * 0.5;
+  rp.box = { cx: (ax + bw / 2) / w, cy: mid / h, w: bw / w, h: (av + pad * 0.5) / h };
+}
+
 function drawBackground(c, w, h) {
+  if (state.repost && state.img) return drawRepost(c, w, h, state.img);
   c.fillStyle = state.bgColor;
   c.fillRect(0, 0, w, h);
   const img = state.img;
@@ -375,6 +472,7 @@ function loadImage(file) {
   const img = new Image();
   img.onload = () => {
     state.img = img;
+    state.repost = null;
     state.offX = state.offY = 0;
     log('info', `Loaded image ${file.name} (${img.naturalWidth}×${img.naturalHeight})`);
     redraw();
@@ -910,6 +1008,12 @@ function buildFields(skipInteractive = false) {
       ids.add('question_sticker_ama');
     }
   }
+  // Reshared story: its owner's name on the card links to their profile.
+  const rp = state.repost;
+  if (rp?.box && rp.userId) {
+    mentions.push({ x: round(rp.box.cx), y: round(rp.box.cy), z: 0, width: round(rp.box.w), height: round(rp.box.h), rotation: 0, type: 'mention', user_id: String(rp.userId), is_sticker: false, display_type: 'mention_username' });
+    ids.add('mention_sticker');
+  }
   const now = String(Math.floor(Date.now() / 1000));
   const f = {
     source_type: '4',
@@ -1175,6 +1279,303 @@ if (IS_EXT) {
         : 'Instagram in the phone is not logged in – log in there (Instagram tab above) or at instagram.com.');
     });
   });
+  // "Add to your story" button added under story mentions in Messages (bridge.js).
+  let myTabId = null;
+  chrome.tabs.getCurrent((t) => (myTabId = t?.id ?? null));
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg?.type !== 'repost-from-page' || !sender.tab || sender.frameId === 0 || sender.tab.id !== myTabId) return false;
+    repostFromPage(msg).then(sendResponse, (e) => sendResponse({ ok: false, message: String(e?.message || e) }));
+    return true; // answer the button when done
+  });
+}
+
+// ---------------------------------------------------------------- stories you're tagged in
+// Lists stories where someone mentioned you, and loads one into the story
+// editor (blurred backdrop + the story + a tappable @mention of its owner),
+// ready to share like Instagram's "Add to your story".
+
+const tagPanel = $('tag-panel');
+let tagItems = [], tagLoading = false;
+
+function timeAgo(sec) {
+  if (!sec) return '';
+  const d = Math.max(0, Date.now() / 1000 - sec);
+  if (d < 60) return 'just now';
+  if (d < 3600) return `${Math.floor(d / 60)} min ago`;
+  if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
+  return `${Math.floor(d / 86400)} d ago`;
+}
+
+function setTagPanel(open) {
+  tagPanel.hidden = !open;
+  $('ig-tags').setAttribute('aria-expanded', String(open));
+  if (open) { renderMentions(); loadMentions(); }
+}
+$('ig-tags').onclick = () => setTagPanel(tagPanel.hidden);
+$('tag-close').onclick = () => setTagPanel(false);
+$('tag-refresh').onclick = () => loadMentions();
+tagPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setTagPanel(false); $('ig-tags').focus(); } });
+
+async function loadMentions() {
+  if (tagLoading) return;
+  tagLoading = true;
+  $('tag-refresh').disabled = true;
+  if (!tagItems.length) $('tag-status').textContent = 'Looking for stories that mention you…';
+  const r = await call('storyMentions');
+  tagLoading = false;
+  $('tag-refresh').disabled = false;
+  if (!r?.ok) {
+    $('tag-status').textContent = `Could not load mentions: ${r?.error || 'no answer from Instagram'}`;
+    log('error', `Tagged stories: ${r?.error}`);
+    return;
+  }
+  tagItems = r.items || [];
+  renderMentions();
+}
+
+function renderMentions() {
+  const list = $('tag-list');
+  list.textContent = '';
+  const live = tagItems.filter((m) => !m.expired);
+  const badge = $('ig-tags-count');
+  badge.hidden = !live.length;
+  badge.textContent = String(live.length);
+  if (tagLoading && !tagItems.length) return;
+  $('tag-status').textContent = tagItems.length
+    ? `${live.length} active stor${live.length === 1 ? 'y' : 'ies'} mention you. Add one to your story, then edit and share it.`
+    : 'No recent stories mention you. They show up here while the story is live (24 hours).';
+  for (const m of tagItems) {
+    const li = document.createElement('li');
+    li.className = 'tag-item' + (m.expired ? ' expired' : '');
+    const thumb = document.createElement('div');
+    thumb.className = 'tag-thumb';
+    const img = document.createElement('img');
+    img.src = m.imageUrl; img.alt = `Story by @${m.username}`; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    thumb.appendChild(img);
+    if (m.isVideo || m.expired) {
+      const k = document.createElement('span');
+      k.className = 'kind';
+      k.textContent = m.expired ? 'Expired' : 'Video';
+      thumb.appendChild(k);
+    }
+    const who = document.createElement('div');
+    who.className = 'tag-who';
+    if (m.pic) { const p = document.createElement('img'); p.src = m.pic; p.alt = ''; p.referrerPolicy = 'no-referrer'; who.appendChild(p); }
+    const name = document.createElement('span'); name.textContent = '@' + m.username; who.appendChild(name);
+    const when = document.createElement('div');
+    when.className = 'tag-when';
+    when.textContent = timeAgo(m.takenAt);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn filled small';
+    btn.textContent = 'Add to your story';
+    btn.title = 'Post it exactly as they posted it, with its original sound';
+    btn.onclick = () => exactRepost(m, btn);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn text small';
+    edit.textContent = 'Edit first';
+    edit.title = 'Open it in Create story to change it before sharing';
+    edit.onclick = () => repostMention(m, edit);
+    li.append(thumb, who, when, btn, edit);
+    list.appendChild(li);
+  }
+}
+
+// Status over the Instagram tablet: the Activity log is hidden in that view,
+// so repost progress and errors are shown here too.
+let toastTimer;
+function toast(text, level = 'info', sticky = false) {
+  const t = $('ig-toast');
+  clearTimeout(toastTimer);
+  t.textContent = text;
+  t.className = 'ig-toast ' + level;
+  t.hidden = false;
+  if (!sticky) toastTimer = setTimeout(() => (t.hidden = true), level === 'error' ? 9000 : 4000);
+}
+function say(level, text, data) {
+  log(level, text, data);
+  toast(text.replace(/^[✅❌]\s*/, ''), level, level === 'info');
+}
+
+// From the button in Messages: find the full-size original of that story –
+// in your mentions list, or else among the poster's live stories.
+async function repostFromPage(info) {
+  const file = (u) => { try { return new URL(u).pathname.split('/').pop(); } catch { return ''; } };
+  const f = file(info.src);
+  const user = (info.username || '').toLowerCase();
+  const pick = (items) => (info.storyId && items.find((i) => i.id === info.storyId)) || (f && items.find((i) => file(i.imageUrl) === f));
+  say('info', `Finding the original story${user ? ` from @${user}` : ''}…`);
+
+  // Already in your mentions list?
+  let m = pick(tagItems);
+  if (!m) {
+    const r = await call('findStory', { storyId: info.storyId, src: info.src, username: user, threadId: info.threadId });
+    if (r?.ok) m = r.item;
+    else {
+      say('error', r?.error || "Couldn't get the original story file.", r?.tried);
+      return { ok: false, message: 'Open the story first' };
+    }
+  }
+  return exactRepost(m);
+}
+
+// Post the story exactly as its owner posted it: the original file
+// (video with their own audio, or the photo), untouched, plus a mention of
+// them so they're credited and notified. Nothing is redrawn or added.
+// Returns { ok, message } for the button that asked.
+async function exactRepost(m, btn = document.createElement('button')) {
+  if (state.busy) { say('error', 'Still busy with the last post – wait a moment.'); return { ok: false, message: 'Busy' }; }
+  const video = !!(m.isVideo && m.videoUrl);
+  if (!video && m.lowRes) { say('error', `Only a small preview of @${m.username}'s story is available. Tap the story to open it, then press Add to your story there.`); return { ok: false, message: 'Open the story first' }; }
+  const ask = `Post @${m.username}'s story to your story exactly as they posted it${video ? ' (with its original sound)' : ''}?`
+    + (m.expired ? '\n\nIt is over 24 hours old, so Instagram may already have removed the file.' : '');
+  if (!confirm(ask)) {
+    toast('Cancelled.');
+    return { ok: false, message: 'Cancelled' };
+  }
+  const old = btn.textContent;
+  let result = { ok: false, message: 'Failed' };
+  btn.disabled = true;
+  const step = (t) => { setBusy(true, t); toast(t, 'info', true); };
+  step('Downloading their story…');
+  try {
+    const get = async (url, what) => {
+      const res = await fetch(url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error(res.status === 403 || res.status === 404
+        ? `Instagram no longer has the ${what} (HTTP ${res.status}) – the story has probably expired or been deleted`
+        : `Instagram returned HTTP ${res.status} for the ${what}`);
+      return res.blob();
+    };
+    // Cover / photo as JPEG (Instagram's upload wants JPEG; the pixels are not changed).
+    const asJpeg = async (blob) => {
+      if (blob.type === 'image/jpeg') return blobToDataUrl(blob);
+      const bmp = await createImageBitmap(blob);
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      return c.toDataURL('image/jpeg', 0.95);
+    };
+    const imgBlob = await get(m.imageUrl, 'story image');
+    const imgData = await asJpeg(imgBlob);
+    const { width: iw, height: ih } = await createImageBitmap(imgBlob);
+
+    let userId = m.userId;
+    if (!userId) userId = (await call('userInfo', { username: m.username }))?.userId || '';
+    const now = String(Math.floor(Date.now() / 1000));
+    const fields = { source_type: '4', configure_mode: '1', caption: '', capture_type: 'normal', client_shared_at: now, client_timestamp: now };
+    if (userId) {
+      fields.reel_mentions = JSON.stringify([{ x: 0.5, y: 0.08, z: 0, width: 0.4, height: 0.05, rotation: 0, type: 'mention', user_id: String(userId), is_sticker: false, display_type: 'mention_username' }]);
+      fields.story_sticker_ids = 'mention_sticker';
+    }
+    if ($('close-friends').checked) fields.audience = 'besties';
+
+    let r;
+    if (video) {
+      step('Downloading their video…');
+      const vBlob = await get(m.videoUrl, 'story video');
+      // Real size and length from the file itself.
+      const meta = await new Promise((ok, bad) => {
+        const v = document.createElement('video');
+        v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = () => ok({ w: v.videoWidth, h: v.videoHeight, ms: Number.isFinite(v.duration) ? Math.round(v.duration * 1000) : 0 });
+        v.onerror = () => bad(new Error('Could not read the story video'));
+        v.src = URL.createObjectURL(vBlob);
+      });
+      const durationMs = meta.ms || m.durationMs || 15000;
+      log('info', `Original video: ${meta.w}×${meta.h}, ${(durationMs / 1000).toFixed(1)} s, ${(vBlob.size / 1024 / 1024).toFixed(2)} MB`);
+      if ($('dry').checked) { say('ok', 'Dry run – would post the original video (nothing was posted).', fields); return (result = { ok: true, message: 'Dry run' }); }
+      step('Posting to your story…');
+      r = await call('postVideo', { video: await blobToDataUrl(vBlob), cover: imgData, w: meta.w || m.videoWidth, h: meta.h || m.videoHeight, durationMs, fields });
+    } else {
+      if ($('dry').checked) { say('ok', `Dry run – would post the original photo (${iw}×${ih}); nothing was posted.`, fields); return (result = { ok: true, message: 'Dry run' }); }
+      step('Posting to your story…');
+      r = await call('postPhoto', { image: imgData, w: iw, h: ih, fields });
+    }
+    if (r?.ok) {
+      say('ok', `✅ Added @${m.username}'s story to your story.`);
+      log('info', `media id ${r.mediaId}`);
+      btn.textContent = 'Added ✓';
+      result = { ok: true, message: 'Added ✓' };
+    } else say('error', `❌ Repost failed: ${r?.error}`, r?.response);
+  } catch (e) {
+    say('error', `❌ Could not repost @${m.username}'s story: ${e.message || e}`);
+  } finally {
+    setBusy(false);
+    btn.disabled = false;
+    if (btn.textContent !== 'Added ✓') btn.textContent = old;
+  }
+  return result;
+}
+
+async function repostMention(m, btn = document.createElement('button')) {
+  if (state.busy) return;
+  if (state.mode === 'story' && (state.img || state.stickers.length || state.strokes.length)
+      && !confirm('Replace the story you are editing with this one?')) return;
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Loading…';
+  try {
+    const res = await fetch(m.imageUrl, { referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error(`Instagram returned HTTP ${res.status} for the story image`);
+    const toImage = (blob) => new Promise((ok, bad) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => bad(new Error('Could not read the story image'));
+      i.src = URL.createObjectURL(blob);
+    });
+    const img = await toImage(await res.blob());
+    // Profile picture for the card header. The story data often lacks it, so
+    // look the profile up; without one the card shows the first letter.
+    let avatar = null, userId = m.userId;
+    const loadPic = async (url) => {
+      try {
+        const pr = await fetch(url, { referrerPolicy: 'no-referrer' });
+        return pr.ok ? await toImage(await pr.blob()) : null;
+      } catch { return null; }
+    };
+    if (m.pic) avatar = await loadPic(m.pic);
+    if (!avatar || !userId) {
+      const u = await call('userInfo', { username: m.username });
+      if (u?.ok) {
+        userId = userId || u.userId;
+        if (!avatar && u.pic) avatar = await loadPic(u.pic);
+      }
+      if (!avatar) log('error', `Couldn't load @${m.username}'s profile picture – the card shows their initial instead.`);
+    }
+    setMode('story');
+    if (state.music) $('a-clear').click(); // drop music from the previous story
+    Object.assign(state, {
+      img, fit: 'contain', zoom: 0.8, offX: 0, offY: 0.015, stickers: [], strokes: [], selected: -1,
+      repost: { username: m.username, userId, avatar, box: null },
+    });
+    $('fit').value = 'contain';
+    $('zoom').value = '0.8';
+    setTagPanel(false);
+    showView('editor');
+    redraw();
+    // The story's song, from the same point in the track it played.
+    if (m.music?.url) {
+      btn.textContent = 'Loading song…';
+      document.querySelector('#mtabs [data-m=file]').click();
+      $('a-label').checked = true;
+      await pickTrack(m.music);
+      const lens = [...$('a-len').options].map((o) => +o.value);
+      const want = (m.music.lengthMs || 15000) / 1000;
+      $('a-len').value = String(lens.find((l) => l >= want - 0.5) || lens[lens.length - 1]);
+      updateStartLabel();
+      const ms = musicSticker();
+      if (ms) { ms.y = 0.86; ms.scale = 0.7; redraw(); }
+    }
+    log('ok', `Loaded @${m.username}'s story as a reshare (their name on it links to their profile). Drag to move it, Zoom to resize, then press Share story.`
+      + (m.music?.url ? ` Its song "${m.music.title}" is added too.` : '')
+      + (m.isVideo ? ' It is a video, so its cover frame is used as a photo.' : '')
+      + (m.lowRes ? ' Only a small preview was available, so it may look soft.' : ''));
+  } catch (e) {
+    log('error', `Could not load @${m.username}'s story: ${e.message || e}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
 }
 
 // Full screen: only the Instagram tablet view, on a black background (like F11,
@@ -1200,8 +1601,8 @@ addEventListener('scroll', () => document.querySelector('.app-bar').classList.to
 // ---------------------------------------------------------------- Story / Post modes
 // Each mode keeps its own slides; a post can have up to 10 (carousel).
 
-const SLIDE_KEYS = ['img', 'fit', 'zoom', 'offX', 'offY', 'bgColor', 'stickers', 'strokes'];
-const blankSlide = () => ({ img: null, fit: 'cover', zoom: 1, offX: 0, offY: 0, bgColor: '#111111', stickers: [], strokes: [] });
+const SLIDE_KEYS = ['img', 'fit', 'zoom', 'offX', 'offY', 'bgColor', 'repost', 'stickers', 'strokes'];
+const blankSlide = () => ({ img: null, fit: 'cover', zoom: 1, offX: 0, offY: 0, bgColor: '#111111', repost: null, stickers: [], strokes: [] });
 const ASPECTS = { '4:5': [1080, 1350], '1:1': [1080, 1080], '1.91:1': [1080, 566] };
 const modes = {
   story: { slides: [blankSlide()], cur: 0 },
@@ -1544,6 +1945,7 @@ async function loadDemo() {
   if (r?.ok && r.loggedIn) {
     st.textContent = IS_EXT ? 'Logged in to Instagram' : 'Preview mode';
     st.className = 'pill ok';
+    loadMentions(); // fills the "Tagged you" badge
   } else {
     st.textContent = 'Not logged in – log in at instagram.com';
     st.className = 'pill bad';

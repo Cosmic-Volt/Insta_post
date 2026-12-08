@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better Instagram Website",
-  "version": "0.9.8",
+  "version": "0.10.5",
   "description": "Instagram stories and posts from your desktop: mentions, people tags, hashtags, locations, carousels, notes, music – with Instagram built in.",
   "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
@@ -40,6 +40,13 @@
     }
   },
   "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["capture.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
     {
       "matches": ["https://www.instagram.com/*"],
       "js": ["mobile-shim.js"],

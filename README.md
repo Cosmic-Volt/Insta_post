@@ -31,7 +31,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 2. In Chrome or Edge, turn on **Developer mode**. In Firefox, select **This Firefox** and then **Load Temporary Add-on…**.
 3. In Chrome or Edge, click **Load unpacked**. In Firefox, select the `manifest.json` file in the extension folder.
 4. In Chrome or Edge, choose the folder from Step 1 that **contains `manifest.json`**.
-5. A **Better Instagram Website 0.9.8** card appears in the list. Make sure its switch is **on** (blue).
+5. A **Better Instagram Website 0.10.5** card appears in the list. Make sure its switch is **on** (blue).
 6. If a red **Errors** button appears on the card, see *Setup problems* below.
 
 ![Step 2 – Developer mode and Load unpacked](docs/step2-load-unpacked.svg)
@@ -155,6 +155,7 @@ The **Instagram** tab is the real Instagram, logged in with your browser session
 
 - **Notes with music** – open Messages, tap **Your note**, then the music button: Instagram's own song picker (For you, Trending, Saved, with previews).
 - **Stories** – tap **Your story** to use Instagram's mobile story camera (pick a photo, *Add to your story*). Instagram's mobile website has only basic story tools; for **mentions, hashtags, locations, polls, questions, sliders, music and carousels**, use the **Create story** tab.
+- **Tagged you** – the button below the tablet (bottom left) lists stories where someone mentioned you, with a badge counting the live ones. **Add to your story** posts their story to yours exactly as they posted it – the original file, with its own sound – plus a mention of them (after you confirm). **Edit first** instead opens it in **Create story** as a reshare card (rounded card on the story's colours, their picture and name in the corner) that you can change before sharing. In **Messages**, each "Mentioned you in their story" also gets an **Add to your story** button (Instagram's website doesn't have one) that posts the original the same way, and so does the story viewer when you open a story.
 - **Full screen** – the button below the tablet (bottom right) shows only Instagram on the whole screen, like F11. Press **Esc** to leave.
 - **Shortcuts** – **Alt+1** Instagram, **Alt+2** Create story.
 
@@ -237,5 +238,6 @@ page.js                     runs in instagram.com's own page context: makes the 
 | `bridge.js` | Content script relay on instagram.com |
 | `launcher.js` | The ✦ Better Instagram Website button (bottom-left on instagram.com) that opens the editor |
 | `page.js` | Instagram requests (search, upload, configure, diagnostics) |
+| `capture.js` | Keeps (in memory) the story media Instagram's own page loads, so **Add to your story** can repost the original file |
 | `editor.html` / `editor.css` / `editor.js` | The editor UI (Material You) |
 
