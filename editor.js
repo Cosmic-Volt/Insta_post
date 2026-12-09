@@ -130,7 +130,7 @@ $('log-copy').onclick = async () => {
 
 // ---------------------------------------------------------------- drawing
 
-const COLORS = { mention: '#8a3ab9', hashtag: '#e1306c', location: '#5851db', text: '#111111', music: '#111111' };
+const COLORS = { mention: '#8a3ab9', hashtag: '#e1306c', location: '#5851db', text: '#111111', music: '#111111', link: '#0b6bcb' };
 
 // Two background colours (top and bottom) taken from the story itself, like
 // Instagram's reshare backdrop.
@@ -589,7 +589,7 @@ function updateSelCard() {
   const s = state.stickers[state.selected];
   $('sel-card').hidden = !s;
   if (!s) return;
-  const what = { usertag: 'People tag', mention: 'Mention · tappable', hashtag: 'Hashtag · tappable', location: 'Location · tappable', text: 'Text', music: 'Song label', emoji: 'Emoji', image: 'Photo sticker', poll: 'Poll', question: 'Question box', slider: 'Emoji slider' }[s.type];
+  const what = { usertag: 'People tag', mention: 'Mention · tappable', hashtag: 'Hashtag · tappable', location: 'Location · tappable', text: 'Text', music: 'Song label', emoji: 'Emoji', image: 'Photo sticker', poll: 'Poll', question: 'Question box', slider: 'Emoji slider', link: 'Link · tappable' }[s.type];
   const nm = $('sel-name');
   nm.textContent = '';
   const t1 = document.createElement('strong'); t1.textContent = s.type === 'usertag' ? '@' + s.label : s.label;
@@ -982,7 +982,7 @@ const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); 
 function round(n) { return Math.round(n * 10000) / 10000; }
 
 function buildFields(skipInteractive = false) {
-  const mentions = [], hashtags = [], locations = [], polls = [], sliders = [], questions = [], ids = new Set();
+  const mentions = [], hashtags = [], locations = [], polls = [], sliders = [], questions = [], links = [], ids = new Set();
   const rid = () => String(Date.now()) + Math.floor(Math.random() * 1e6);
   for (const s of state.stickers) {
     const b = s.box;
@@ -997,6 +997,9 @@ function buildFields(skipInteractive = false) {
     } else if (s.type === 'location') {
       locations.push({ ...base, type: 'location', location_id: String(s.data.pk), is_sticker: true });
       ids.add('location_sticker');
+    } else if (!skipInteractive && s.type === 'link') {
+      links.push({ ...base, type: 'story_link', is_sticker: true, link_type: 'web', url: s.data.url });
+      ids.add('link_sticker_default');
     } else if (!skipInteractive && s.type === 'poll') {
       polls.push({ ...base, is_sticker: true, poll_sticker: { poll_id: rid(), question: s.data.question || '', tallies: [{ text: s.data.a || 'Yes', count: 0, font_size: 28 }, { text: s.data.b || 'No', count: 0, font_size: 28 }], viewer_vote: 0, viewer_can_vote: true, finished: false } });
       ids.add('polling_sticker_vibrant');
@@ -1026,6 +1029,11 @@ function buildFields(skipInteractive = false) {
   if (mentions.length) f.reel_mentions = JSON.stringify(mentions);
   if (hashtags.length) f.story_hashtags = JSON.stringify(hashtags);
   if (locations.length) f.story_locations = JSON.stringify(locations);
+  if (links.length) {
+    // Link sticker (experimental): the first link is also sent as a story CTA.
+    f.story_link_stickers = JSON.stringify(links);
+    f.story_cta = JSON.stringify([{ links: [{ linkType: 1, webUri: links[0].url, androidClass: '', package: '', deeplinkUri: '', callToActionTitle: '', redirectUri: null, leadGenFormId: '', igUserId: '', appInstallObjectiveInvalidationBehavior: null }] }]);
+  }
   if (polls.length) f.story_polls = JSON.stringify(polls);
   if (sliders.length) f.story_sliders = JSON.stringify(sliders);
   if (questions.length) f.story_questions = JSON.stringify(questions);
@@ -1089,9 +1097,9 @@ async function postStory() {
       videoDataUrl = await blobToDataUrl(v.blob); videoCover = v.cover; videoMs = v.durationMs;
     } else setBusy(true, 'Uploading photo…');
     let r = await send(fields);
-    const hasInteractive = state.stickers.some((s) => ['poll', 'question', 'slider'].includes(s.type));
+    const hasInteractive = state.stickers.some((s) => ['poll', 'question', 'slider', 'link'].includes(s.type));
     if (!r?.ok && hasInteractive) {
-      log('error', 'Instagram refused the tappable poll/question/slider – posting the story with the stickers drawn on the image only.', r?.response);
+      log('error', 'Instagram refused the tappable poll/question/slider/link – posting the story with the stickers drawn on the image only.', r?.response);
       setBusy(true, 'Retrying without tappable stickers…');
       r = await send(buildFields(true));
     }
@@ -1167,6 +1175,21 @@ $('ix-add').onclick = () => {
   s.y = 0.5; redraw();
   $('i-q').value = '';
 };
+
+// Link sticker: a tappable "🔗 domain" pill that opens a web address.
+$('link-add').onclick = () => {
+  let raw = $('link-url').value.trim();
+  if (!raw) return log('error', 'Type the link first.');
+  if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+  let u;
+  try { u = new URL(raw); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw 0; }
+  catch { return log('error', `"${raw}" is not a valid web address.`); }
+  const custom = $('link-text').value.trim();
+  const s = addSticker('link', '🔗 ' + (custom || u.hostname.replace(/^www\./, '')).toUpperCase(), { url: u.href });
+  s.y = 0.7; redraw();
+  $('link-url').value = ''; $('link-text').value = '';
+};
+$('link-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('link-add').click(); });
 
 // ---------------------------------------------------------------- init
 

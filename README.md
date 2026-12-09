@@ -99,6 +99,7 @@ You need current **Chrome or Edge**, or **Firefox 142 or newer**, plus an Instag
 | **Rotate and arrange** | Rotate any sticker with the Rotation slider. In a carousel, reorder slides with the ◀ ▶ buttons, drag and drop, or Alt+←/→. |
 | **Emoji, photo stickers and drawing** | Add emoji, drop in extra photos as resizable stickers, or draw with a pen or highlighter. All of it is baked into the image or video. |
 | **Close Friends** | Switch on "Close Friends only" to send a story to your Close Friends list only. |
+| **Link sticker** | Experimental. Add a web address as a `🔗 domain` sticker. Always drawn on the story; Instagram may only make it tappable for eligible accounts, otherwise the drawn version is posted and logged. |
 | **Poll, question and slider stickers** | Experimental. Drawn on the story always; Instagram's website may refuse to make them tappable, in which case Better Instagram Website posts the drawn version and logs it. |
 | **Feed posts and carousels** | Portrait 4:5, square or landscape posts. Up to 10 images make a carousel. Includes caption (2,200 characters, with a hashtag counter), post location and people tags on each image. |
 | **The whole Instagram, built in** | The **Instagram** tab shows the real instagram.com as on a Samsung Galaxy Tab (mobile site) – feed, reels, DMs, notes with music, the story camera, notifications. **Full screen** shows only Instagram on the whole screen. Better Instagram Website also sends its requests through it, so no separate tab is needed. |

@@ -215,6 +215,13 @@
         <button type="button" id="ix-add" class="btn tonal"><svg class="i"><use href="#i-add"/></svg>Add to story</button>
         <p class="supporting">Experimental: the sticker is always drawn on your story. Instagram's website may not make it tappable; if it refuses, Better Instagram Website posts the story without the tappable part and says so in the Activity log.</p>
       </div>
+      <div class="card story-only" id="link-card">
+        <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-tag"/></svg></span><h2>Link</h2></div>
+        <label class="field"><span>Web address</span><input id="link-url" type="url" maxlength="300" placeholder="example.com/page" /></label>
+        <label class="field"><span>Label (optional)</span><input id="link-text" maxlength="30" placeholder="Shows the domain by default" /></label>
+        <button type="button" id="link-add" class="btn tonal"><svg class="i"><use href="#i-add"/></svg>Add link to story</button>
+        <p class="supporting">Experimental: the link is always drawn on your story. Instagram may only make it tappable for eligible accounts; if it refuses, the story is posted without the tappable part and the Activity log says so.</p>
+      </div>
       <div class="card story-only" id="audience-card">
         <div class="card-head"><span class="card-icon"><svg class="i"><use href="#i-heart"/></svg></span><h2>Audience</h2></div>
         <label class="switch-row"><span>Close Friends only <small>Only your Close Friends list sees this story</small></span><input id="close-friends" type="checkbox" class="switch" /></label>
