@@ -364,7 +364,9 @@
   function result(r) {
     if (r?.json?.status === 'ok') {
       const m = r.json.media || {};
-      return { ok: true, mediaId: m.id || m.pk, code: m.code };
+      // Did Instagram keep a tappable link? (it silently drops unsupported fields)
+      const linkKept = !!((m.story_link_stickers || []).length || (m.story_cta || []).length || (m.link_sticker || m.story_link_sticker));
+      return { ok: true, mediaId: m.id || m.pk, code: m.code, linkKept };
     }
     return { ok: false, error: r?.json?.message || `HTTP ${r?.status}`, response: r ? short(r) : null };
   }

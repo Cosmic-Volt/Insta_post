@@ -602,6 +602,7 @@ function updateSelCard() {
   $('sel-rot-row').hidden = s.type === 'usertag';
   $('sel-rot').value = s.rot || 0;
   $('sel-front').hidden = s.type === 'usertag';
+  $('sel-open').hidden = s.type !== 'link';
 }
 $('sel-size').oninput = (e) => { const s = state.stickers[state.selected]; if (s) { s.scale = +e.target.value; redraw(); } };
 $('sel-rot').oninput = (e) => { const s = state.stickers[state.selected]; if (s) { s.rot = +e.target.value; redraw(); } };
@@ -1104,6 +1105,11 @@ async function postStory() {
       r = await send(buildFields(true));
     }
     if (r?.ok) log('ok', `✅ Story posted! media id ${r.mediaId}`);
+    if (r?.ok && state.stickers.some((s) => s.type === 'link')) {
+      log(r.linkKept ? 'ok' : 'error', r.linkKept
+        ? '🔗 Instagram kept the link – tapping the sticker on the story opens it.'
+        : '⚠️ Instagram did not report a tappable link on this story (account may not be eligible). The link is drawn on the image only – tapping it will not open anything.');
+    }
     else log('error', `❌ Post failed: ${r?.error}`, r?.response);
   } catch (e) {
     log('error', `❌ ${e.message || e}`);
@@ -1189,6 +1195,12 @@ $('link-add').onclick = () => {
   s.y = 0.7; redraw();
   $('link-url').value = ''; $('link-text').value = '';
 };
+function openSelectedLink() {
+  const s = state.stickers[state.selected];
+  if (s?.type === 'link') window.open(s.data.url, '_blank', 'noopener,noreferrer');
+}
+$('sel-open').onclick = openSelectedLink;
+canvas.addEventListener('dblclick', openSelectedLink);
 $('link-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('link-add').click(); });
 
 // ---------------------------------------------------------------- init
