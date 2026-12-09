@@ -1104,13 +1104,15 @@ async function postStory() {
       setBusy(true, 'Retrying without tappable stickers…');
       r = await send(buildFields(true));
     }
-    if (r?.ok) log('ok', `✅ Story posted! media id ${r.mediaId}`);
-    if (r?.ok && state.stickers.some((s) => s.type === 'link')) {
-      log(r.linkKept ? 'ok' : 'error', r.linkKept
-        ? '🔗 Instagram kept the link – tapping the sticker on the story opens it.'
-        : '⚠️ Instagram did not report a tappable link on this story (account may not be eligible). The link is drawn on the image only – tapping it will not open anything.');
+    if (!r?.ok) log('error', `❌ Post failed: ${r?.error}`, r?.response);
+    else {
+      log('ok', `✅ Story posted! media id ${r.mediaId}`);
+      if (state.stickers.some((s) => s.type === 'link')) {
+        log(r.linkKept ? 'ok' : 'error', r.linkKept
+          ? '🔗 Instagram kept the link – tapping the sticker on the story opens it.'
+          : '⚠️ Instagram did not report a tappable link on this story (account may not be eligible). The link is drawn on the image only – tapping it will not open anything.');
+      }
     }
-    else log('error', `❌ Post failed: ${r?.error}`, r?.response);
   } catch (e) {
     log('error', `❌ ${e.message || e}`);
   } finally {
